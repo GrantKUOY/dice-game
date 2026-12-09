@@ -439,12 +439,36 @@
 
       /* 滾動計數進行中 */
       .bound-box.counting.low {
+        background: var(--low-soft);
         border-color: var(--low);
-        box-shadow: 0 0 0 4px var(--low-soft), 0 10px 24px rgba(56, 189, 248, 0.24);
+        transform: scale(1.06);
+        box-shadow: 0 0 0 5px var(--low-soft), 0 12px 28px rgba(2, 132, 199, 0.3);
       }
       .bound-box.counting.high {
+        background: var(--high-soft);
         border-color: var(--high);
-        box-shadow: 0 0 0 4px var(--high-soft), 0 10px 24px rgba(255, 107, 74, 0.24);
+        transform: scale(1.06);
+        box-shadow: 0 0 0 5px var(--high-soft), 0 12px 28px rgba(225, 75, 42, 0.3);
+      }
+      .bound-box .roll-arrow {
+        position: absolute;
+        left: 12px;
+        top: 10px;
+        font-size: 0.78rem;
+        font-weight: 900;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.12s;
+      }
+      .bound-box.low .roll-arrow { color: var(--low); }
+      .bound-box.high .roll-arrow { color: var(--high); }
+      .bound-box.counting .roll-arrow {
+        opacity: 1;
+        animation: arrow-bob 0.28s ease-in-out infinite alternate;
+      }
+      @keyframes arrow-bob {
+        from { transform: translateY(-2px); }
+        to { transform: translateY(3px); }
       }
       /* 鎖定瞬間彈跳 */
       .bound-box.locked-low {
@@ -701,6 +725,29 @@
       @keyframes bar-overdrive {
         0%, 100% { filter: brightness(1); box-shadow: 0 0 16px rgba(245, 158, 11, 0.7); }
         50% { filter: brightness(1.28); box-shadow: 0 0 30px rgba(239, 68, 68, 0.95); }
+      }
+
+      /* 切點雷射衝擊火花光柱（推進中持續發光） */
+      .bar-live-cutter {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 8px;
+        border-radius: 999px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 7;
+        opacity: 0;
+        transition: opacity 0.14s;
+      }
+      .bar-live-cutter.active { opacity: 1; }
+      .bar-live-cutter.high {
+        background: #ffffff;
+        box-shadow: 0 0 12px #ff6b4a, 0 0 26px #ef4444, 0 0 40px #f59e0b;
+      }
+      .bar-live-cutter.low {
+        background: #ffffff;
+        box-shadow: 0 0 12px #38bdf8, 0 0 26px #0284c7, 0 0 40px #22c55e;
       }
 
       /* 切點雷射衝擊火花光柱 */
@@ -1044,12 +1091,6 @@
         .bound-box { min-width: 88px; padding: 10px 10px; }
         #guessBtn { width: 100%; }
       }
-      @media (prefers-reduced-motion: reduce) {
-        .banner.show, .banner::after, .history li.new, .stage.shake, .stage.won,
-        .tension-badge.show, .secret-badge, .secret-num, .bar-safe, .bar-safe::before,
-        .bar-dot, .bar-dot::after, .stage-shockwave.boom { animation: none !important; }
-        #fxCanvas { display: none; }
-      }
     </style>
   </head>
   <body>
@@ -1105,12 +1146,14 @@
 
         <div class="range-display" id="rangeDisplay">
           <div class="bound-box low" id="lowBox">
+            <span class="roll-arrow" aria-hidden="true">▲</span>
             <span class="delta-chip" id="lowDelta" aria-hidden="true"></span>
             <div class="tag">下限 low</div>
             <div class="num" id="lowNum">1</div>
           </div>
           <div class="range-tilde" aria-hidden="true">～</div>
           <div class="bound-box high" id="highBox">
+            <span class="roll-arrow" aria-hidden="true">▼</span>
             <span class="delta-chip" id="highDelta" aria-hidden="true"></span>
             <div class="tag">上限 high</div>
             <div class="num" id="highNum">100</div>
@@ -1133,6 +1176,7 @@
               <span class="bar-gate-left"></span>
               <span class="bar-gate-right"></span>
             </div>
+            <div class="bar-live-cutter" id="barLiveCutter"></div>
           </div>
           <div class="bar-markers" id="barMarkers"></div>
           <div class="bar-scale">
@@ -1257,6 +1301,7 @@
           barLeft: document.getElementById("barLeft"),
           barRight: document.getElementById("barRight"),
           barSafe: document.getElementById("barSafe"),
+          barLiveCutter: document.getElementById("barLiveCutter"),
           barMarkers: document.getElementById("barMarkers"),
           scaleMin: document.getElementById("scaleMin"),
           scaleMid: document.getElementById("scaleMid"),
@@ -1285,10 +1330,7 @@
         var displayHigh = 100;
         var activeAnimTimer = null;
         var revealAnimTimer = null;
-        var prefersReducedMotion =
-          typeof window !== "undefined" &&
-          typeof window.matchMedia === "function" &&
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var prefersReducedMotion = false;
 
         /* ---------- Canvas 粒子＆煙火引擎 ---------- */
         var fx = {
@@ -1481,17 +1523,17 @@
           var cx = rect.left + rect.width / 2;
           var cy = rect.top + rect.height * 0.45;
 
-          // 第一波：從密碼舞台中心炸開的金色大煙火＋彩帶噴泉
-          spawnFirework(cx, cy, ["#fde047", "#fbbf24", "#4ade80", "#ffffff"], 54);
-          spawnConfettiBurst(cx, cy, 55);
+          // 第一波：從密碼舞台中心炸開的高對比煙火＋彩帶噴泉（淺色與深色背景皆清晰奪目）
+          spawnFirework(cx, cy, ["#f59e0b", "#ef4444", "#10b981", "#0284c7", "#fde047"], 62);
+          spawnConfettiBurst(cx, cy, 70);
 
           // 連續空中煙火
           var bursts = [
-            { delay: 240, x: fx.w * 0.22, y: fx.h * 0.28, c: ["#38bdf8", "#fde047", "#ffffff", "#4ade80"], n: 40 },
-            { delay: 460, x: fx.w * 0.78, y: fx.h * 0.26, c: ["#ff6b4a", "#f472b6", "#fde047", "#ffffff"], n: 42 },
-            { delay: 760, x: fx.w * 0.5, y: fx.h * 0.2, c: ["#4ade80", "#fde047", "#38bdf8", "#f59e0b"], n: 48 },
-            { delay: 1080, x: fx.w * 0.34, y: fx.h * 0.36, c: ["#a78bfa", "#f472b6", "#fde047", "#ffffff"], n: 34 },
-            { delay: 1320, x: fx.w * 0.68, y: fx.h * 0.35, c: ["#fbbf24", "#4ade80", "#38bdf8", "#ffffff"], n: 36 }
+            { delay: 220, x: fx.w * 0.2, y: fx.h * 0.28, c: ["#0284c7", "#f59e0b", "#16a34a", "#fde047"], n: 46 },
+            { delay: 440, x: fx.w * 0.8, y: fx.h * 0.26, c: ["#ef4444", "#ec4899", "#f59e0b", "#fde047"], n: 48 },
+            { delay: 720, x: fx.w * 0.5, y: fx.h * 0.18, c: ["#10b981", "#f59e0b", "#0284c7", "#ef4444"], n: 54 },
+            { delay: 1020, x: fx.w * 0.32, y: fx.h * 0.36, c: ["#8b5cf6", "#ec4899", "#f59e0b", "#0284c7"], n: 40 },
+            { delay: 1280, x: fx.w * 0.68, y: fx.h * 0.34, c: ["#f59e0b", "#10b981", "#ef4444", "#0284c7"], n: 42 }
           ];
           bursts.forEach(function (b) {
             fx.timers.push(setTimeout(function () {
@@ -1698,7 +1740,7 @@
           els.barMarkers.appendChild(dot);
         }
 
-        /* ---------- 數字逐格跳動動畫（同步帶動下方 Bar 與剩餘可能） ---------- */
+        /* ---------- 數字逐格跳動動畫（同步帶動下方 Bar 與雷射推進光刃） ---------- */
         function stopRangeAnimation() {
           if (activeAnimTimer !== null) {
             clearTimeout(activeAnimTimer);
@@ -1712,6 +1754,9 @@
           els.highBox.classList.remove("counting", "locked-high");
           els.lowNum.classList.remove("tick-up", "tick-down");
           els.highNum.classList.remove("tick-up", "tick-down");
+          if (els.barLiveCutter) {
+            els.barLiveCutter.className = "bar-live-cutter";
+          }
         }
 
         function showDeltaChip(chipEl, text) {
@@ -1734,7 +1779,7 @@
           // 顯示縮減幅度浮動標籤（如 -51 或 +23）
           showDeltaChip(chipEl, (diff > 0 ? "+" : "") + diff);
 
-          if (prefersReducedMotion || absDiff === 0) {
+          if (absDiff === 0) {
             displayLow = state.low;
             displayHigh = state.high;
             els.lowNum.textContent = String(state.low);
@@ -1745,16 +1790,16 @@
           }
 
           // 建立一個個跳動的數字序列：
-          // 差距 <= 80 時 100% 逐一跳動（例如 99→98→97...→49）
-          // 大範圍模式差距 > 80 時前段快轉、最後 28 個數字逐一減速跳動，既酷炫又不拖泥帶水
+          // 差距 <= 100 時 100% 逐一跳動（例如 99→98→97...→49，或 1→2→3...→71）
+          // 大範圍模式（1~1000）差距 > 100 時前段快轉、最後 32 個數字逐一減速跳動
           var sequence = [];
-          if (absDiff <= 80) {
+          if (absDiff <= 100) {
             for (var v = fromVal + dir; v !== toVal + dir; v += dir) {
               sequence.push(v);
             }
           } else {
-            var tailStart = toVal - dir * 28;
-            var fastSteps = 18;
+            var tailStart = toVal - dir * 32;
+            var fastSteps = 22;
             for (var s = 1; s <= fastSteps; s++) {
               var val = Math.round(fromVal + (tailStart - fromVal) * (s / fastSteps));
               if (sequence.length === 0 || sequence[sequence.length - 1] !== val) {
@@ -1767,20 +1812,26 @@
           }
 
           var totalSteps = sequence.length;
-          // 總時間控制在約 320ms ~ 760ms，越接近終點越慢（保險箱轉盤收斂感）
-          var totalDuration = Math.min(760, Math.max(300, totalSteps * 18));
+          // 明確可見的節奏：小步約 480ms、20步約 1.1s、50步約 1.55s，尾段明顯減速鎖定！
+          var totalDuration = Math.min(1650, Math.max(460, totalSteps * 38));
           var weights = [];
           var weightSum = 0;
           for (var i = 0; i < totalSteps; i++) {
             var t = (i + 1) / totalSteps;
-            var w = 0.45 + 1.85 * t * t; // ease-out 尾段減速
+            // 前段明快、最後幾個數字明顯放慢（像轉盤一格一格停下來）
+            var w = 0.55 + 2.6 * Math.pow(t, 2.4);
             weights.push(w);
             weightSum += w;
           }
 
           boxEl.classList.add("counting");
+          if (els.barLiveCutter) {
+            els.barLiveCutter.className = "bar-live-cutter active " + side;
+          }
+
           var idx = 0;
           var lastTickSoundAt = 0;
+          var totalSpan = currentMode.max - currentMode.min + 1;
 
           function step() {
             var cur = sequence[idx];
@@ -1794,6 +1845,21 @@
             els.remainVal.textContent = String(Math.max(1, displayHigh - displayLow + 1));
             paintBarAt(displayLow, displayHigh);
 
+            // 雷射推進光刃緊貼目前收縮邊緣並噴出火花！
+            var edgePct = side === "high"
+              ? ((displayHigh - currentMode.min + 1) / totalSpan) * 100
+              : ((displayLow - currentMode.min) / totalSpan) * 100;
+            if (els.barLiveCutter) {
+              els.barLiveCutter.style.left = Math.max(0, Math.min(100, edgePct)) + "%";
+            }
+            if (idx % 3 === 0 || idx === totalSteps - 1) {
+              if (side === "high") {
+                spawnSparksAtElement(els.barTrack, edgePct, "#ef4444", "#f59e0b", idx === totalSteps - 1 ? 18 : 3);
+              } else {
+                spawnSparksAtElement(els.barTrack, edgePct, "#0284c7", "#10b981", idx === totalSteps - 1 ? 18 : 3);
+              }
+            }
+
             // 數字微彈跳節奏
             var tickCls = dir > 0 ? "tick-up" : "tick-down";
             numEl.classList.remove("tick-up", "tick-down");
@@ -1802,28 +1868,30 @@
 
             // 節流播轉盤滴答聲
             var nowMs = Date.now();
-            if (nowMs - lastTickSoundAt > 55) {
+            if (nowMs - lastTickSoundAt > 60) {
               playTone("tick");
               lastTickSoundAt = nowMs;
             }
 
             idx += 1;
             if (idx < totalSteps) {
-              var delay = Math.max(12, Math.round((weights[idx] / weightSum) * totalDuration));
+              var delay = Math.max(22, Math.round((weights[idx] / weightSum) * totalDuration));
               activeAnimTimer = setTimeout(step, delay);
             } else {
               activeAnimTimer = null;
               numEl.classList.remove("tick-up", "tick-down");
               boxEl.classList.remove("counting");
               boxEl.classList.add(side === "high" ? "locked-high" : "locked-low");
+              if (els.barLiveCutter) {
+                els.barLiveCutter.className = "bar-live-cutter";
+              }
               playTone("lock");
               setTimeout(function () {
                 boxEl.classList.remove("locked-high", "locked-low");
-              }, 500);
+              }, 520);
             }
           }
 
-          // 第一步立即執行，確保畫面瞬間有反應且狀態即時同步
           step();
         }
 
