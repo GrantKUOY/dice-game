@@ -21,38 +21,40 @@
         --ink: #f7fafc;
         --ink-dim: #c9d8dc;
         --high: #ff6b4a;
-        --high-soft: rgba(255, 107, 74, 0.18);
+        --high-soft: rgba(255, 107, 74, 0.22);
         --low: #38bdf8;
-        --low-soft: rgba(56, 189, 248, 0.18);
+        --low-soft: rgba(56, 189, 248, 0.22);
         --safe: #4ade80;
         --safe-soft: rgba(74, 222, 128, 0.22);
         --gold: #fbbf24;
+        --gold-bright: #fde047;
         --btn: #f59e0b;
         --btn-hover: #fbbf24;
         --btn-ink: #451a03;
         --input-bg: rgba(0, 0, 0, 0.28);
         --history-bg: rgba(0, 0, 0, 0.22);
-        --track-bg: rgba(0, 0, 0, 0.34);
+        --track-bg: rgba(0, 0, 0, 0.36);
         --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
       }
       @media (prefers-color-scheme: light) {
         :root {
           --bg-1: #bae6fd;
           --bg-2: #bbf7d0;
-          --panel: rgba(255, 255, 255, 0.74);
-          --panel-strong: rgba(255, 255, 255, 0.9);
+          --panel: rgba(255, 255, 255, 0.78);
+          --panel-strong: rgba(255, 255, 255, 0.94);
           --panel-border: rgba(15, 60, 70, 0.15);
           --ink: #12303a;
           --ink-dim: #47636c;
           --high: #e14b2a;
-          --high-soft: rgba(225, 75, 42, 0.16);
+          --high-soft: rgba(225, 75, 42, 0.18);
           --low: #0284c7;
-          --low-soft: rgba(2, 132, 199, 0.15);
+          --low-soft: rgba(2, 132, 199, 0.18);
           --safe: #16a34a;
           --safe-soft: rgba(22, 163, 74, 0.18);
-          --gold: #b45309;
-          --input-bg: rgba(255, 255, 255, 0.92);
-          --history-bg: rgba(255, 255, 255, 0.62);
+          --gold: #d97706;
+          --gold-bright: #f59e0b;
+          --input-bg: rgba(255, 255, 255, 0.94);
+          --history-bg: rgba(255, 255, 255, 0.66);
           --track-bg: rgba(18, 48, 58, 0.12);
           --shadow: 0 18px 40px rgba(18, 60, 70, 0.16);
         }
@@ -67,9 +69,22 @@
         background-attachment: fixed;
         min-height: 100vh;
         -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+      }
+
+      /* 全螢幕煙火與粒子畫布 */
+      #fxCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 60;
       }
 
       .wrap {
+        position: relative;
+        z-index: 1;
         max-width: 880px;
         margin: 0 auto;
         padding: 20px 16px 32px;
@@ -212,76 +227,131 @@
       .lives-dots i.danger {
         background: var(--high);
         border-color: var(--high);
+        animation: dot-warn 0.7s ease-in-out infinite;
+      }
+      @keyframes dot-warn {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.22); }
       }
 
       /* ---------- 結果橫幅 ---------- */
       .banner {
         display: none;
+        position: relative;
+        overflow: hidden;
         text-align: center;
-        padding: 16px 18px;
-        border-radius: 18px;
+        padding: 18px 18px;
+        border-radius: 20px;
         margin-bottom: 16px;
-        background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+        background: linear-gradient(100deg, #f59e0b 0%, #fde047 50%, #f59e0b 100%);
+        background-size: 200% 100%;
         color: #451a03;
-        box-shadow: var(--shadow);
+        box-shadow: 0 16px 38px rgba(245, 158, 11, 0.36);
+      }
+      .banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+        transform: translateX(-120%);
+        animation: banner-sheen 2.4s ease-in-out infinite;
+        pointer-events: none;
       }
       .banner.show {
         display: block;
-        animation: banner-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+        animation: banner-in 0.55s cubic-bezier(0.18, 1.55, 0.38, 1) both;
       }
       .banner.lose {
         background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
         color: #082f49;
+        box-shadow: 0 14px 32px rgba(2, 132, 199, 0.3);
       }
       .banner .title {
         font-weight: 900;
-        font-size: clamp(1.25rem, 4.8vw, 1.8rem);
+        font-size: clamp(1.28rem, 4.8vw, 1.85rem);
       }
       .banner .tip {
         margin-top: 6px;
-        font-size: clamp(0.9rem, 3vw, 1.02rem);
+        font-size: clamp(0.92rem, 3vw, 1.04rem);
         font-weight: 700;
-        opacity: 0.92;
+        opacity: 0.94;
       }
       @keyframes banner-in {
-        from { transform: scale(0.84) translateY(-10px); opacity: 0; }
+        from { transform: scale(0.75) translateY(-14px); opacity: 0; }
         to { transform: scale(1) translateY(0); opacity: 1; }
+      }
+      @keyframes banner-sheen {
+        0% { transform: translateX(-120%); }
+        45%, 100% { transform: translateX(130%); }
       }
 
       /* ---------- 核心範圍舞台 ---------- */
       .stage {
+        position: relative;
+        overflow: hidden;
         background: var(--panel);
         border: 2px solid var(--panel-border);
         border-radius: 24px;
-        padding: 22px 20px 20px;
+        padding: 22px 20px 22px;
         margin-bottom: 14px;
-        backdrop-filter: blur(4px);
-        transition: border-color 0.25s, box-shadow 0.25s;
+        backdrop-filter: blur(6px);
+        transition: border-color 0.28s, box-shadow 0.28s;
       }
       .stage.near {
         border-color: var(--gold);
-        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.24), 0 12px 30px rgba(245, 158, 11, 0.16);
       }
       .stage.won {
-        border-color: var(--safe);
-        box-shadow: 0 0 0 3px var(--safe-soft);
+        border-color: var(--gold-bright);
+        box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.3), 0 0 42px rgba(74, 222, 128, 0.32);
+        animation: stage-victory 0.7s cubic-bezier(0.2, 1.5, 0.4, 1);
       }
       .stage.lost {
         border-color: var(--high);
         box-shadow: 0 0 0 3px var(--high-soft);
       }
       .stage.shake {
-        animation: shake 0.36s ease;
+        animation: shake 0.38s ease;
       }
       @keyframes shake {
         0%, 100% { transform: translateX(0); }
-        20% { transform: translateX(-8px); }
-        40% { transform: translateX(8px); }
-        60% { transform: translateX(-5px); }
-        80% { transform: translateX(5px); }
+        20% { transform: translateX(-9px); }
+        40% { transform: translateX(9px); }
+        60% { transform: translateX(-6px); }
+        80% { transform: translateX(6px); }
+      }
+      @keyframes stage-victory {
+        0% { transform: scale(0.98); }
+        45% { transform: scale(1.022); }
+        100% { transform: scale(1); }
+      }
+
+      /* 破關擴散衝擊光環 */
+      .stage-shockwave {
+        position: absolute;
+        left: 50%;
+        top: 44%;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 4px solid var(--gold-bright);
+        box-shadow: 0 0 28px var(--gold-bright), inset 0 0 18px var(--safe);
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .stage-shockwave.boom {
+        animation: shockwave-boom 0.9s cubic-bezier(0.12, 0.85, 0.22, 1) forwards;
+      }
+      @keyframes shockwave-boom {
+        0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; border-width: 8px; }
+        100% { transform: translate(-50%, -50%) scale(16); opacity: 0; border-width: 1px; }
       }
 
       .range-header {
+        position: relative;
+        z-index: 3;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -307,37 +377,95 @@
       }
       .tension-badge.show {
         display: inline-block;
-        animation: pulse 1.1s ease-in-out infinite;
+        animation: pulse 0.95s ease-in-out infinite;
       }
       @keyframes pulse {
         0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.05); }
+        50% { transform: scale(1.07); }
       }
 
+      /* ---------- 數字框＋逐格跳動動畫 ---------- */
       .range-display {
+        position: relative;
+        z-index: 3;
         display: flex;
         justify-content: center;
         align-items: center;
         gap: clamp(12px, 4vw, 28px);
-        margin: 6px 0 18px;
+        margin: 8px 0 22px;
       }
       .bound-box {
-        min-width: clamp(92px, 24vw, 150px);
+        position: relative;
+        min-width: clamp(104px, 26vw, 168px);
         background: var(--history-bg);
-        border: 2px solid var(--panel-border);
-        border-radius: 18px;
-        padding: 10px 14px;
+        border: 2.5px solid var(--panel-border);
+        border-radius: 20px;
+        padding: 12px 16px;
         text-align: center;
-        transition: border-color 0.25s, transform 0.25s;
+        transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
       }
-      .bound-box.low-hit {
+      .bound-box .delta-chip {
+        position: absolute;
+        top: -12px;
+        right: 10px;
+        font-size: 0.78rem;
+        font-weight: 900;
+        padding: 2px 9px;
+        border-radius: 999px;
+        opacity: 0;
+        transform: translateY(6px);
+        pointer-events: none;
+        font-variant-numeric: tabular-nums;
+      }
+      .bound-box.low .delta-chip {
+        background: var(--low);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      }
+      .bound-box.high .delta-chip {
+        background: var(--high);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(225, 75, 42, 0.35);
+      }
+      .bound-box .delta-chip.pop {
+        animation: delta-fly 1.05s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+      }
+      @keyframes delta-fly {
+        0% { opacity: 0; transform: translateY(8px) scale(0.75); }
+        18% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+        78% { opacity: 1; transform: translateY(-6px) scale(1); }
+        100% { opacity: 0; transform: translateY(-16px) scale(0.9); }
+      }
+
+      /* 滾動計數進行中 */
+      .bound-box.counting.low {
         border-color: var(--low);
-        transform: scale(1.05);
+        box-shadow: 0 0 0 4px var(--low-soft), 0 10px 24px rgba(56, 189, 248, 0.24);
       }
-      .bound-box.high-hit {
+      .bound-box.counting.high {
         border-color: var(--high);
-        transform: scale(1.05);
+        box-shadow: 0 0 0 4px var(--high-soft), 0 10px 24px rgba(255, 107, 74, 0.24);
       }
+      /* 鎖定瞬間彈跳 */
+      .bound-box.locked-low {
+        border-color: var(--low);
+        animation: bound-lock-low 0.48s cubic-bezier(0.2, 1.75, 0.35, 1);
+      }
+      .bound-box.locked-high {
+        border-color: var(--high);
+        animation: bound-lock-high 0.48s cubic-bezier(0.2, 1.75, 0.35, 1);
+      }
+      @keyframes bound-lock-low {
+        0% { transform: scale(1.14); box-shadow: 0 0 0 10px rgba(56, 189, 248, 0.32); }
+        60% { transform: scale(0.96); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+      }
+      @keyframes bound-lock-high {
+        0% { transform: scale(1.14); box-shadow: 0 0 0 10px rgba(255, 107, 74, 0.32); }
+        60% { transform: scale(0.96); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 74, 0); }
+      }
+
       .bound-box .tag {
         font-size: 0.78rem;
         font-weight: 700;
@@ -345,10 +473,18 @@
         letter-spacing: 0.08em;
       }
       .bound-box .num {
-        font-size: clamp(2.1rem, 8vw, 3.3rem);
+        display: inline-block;
+        font-size: clamp(2.25rem, 8.2vw, 3.5rem);
         font-weight: 900;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
+        transition: transform 0.07s ease-out;
+      }
+      .bound-box .num.tick-up {
+        transform: translateY(-4px) scale(1.09);
+      }
+      .bound-box .num.tick-down {
+        transform: translateY(4px) scale(1.09);
       }
       .bound-box.low .num { color: var(--low); }
       .bound-box.high .num { color: var(--high); }
@@ -359,119 +495,316 @@
         color: var(--ink-dim);
       }
 
-      /* 密碼揭曉框（猜中或結束時取代區間顯示） */
+      /* ---------- 猜中超酷炫密碼解鎖舞台 ---------- */
       .secret-reveal {
+        position: relative;
+        z-index: 3;
         display: none;
         text-align: center;
-        margin: 4px 0 16px;
+        margin: 4px 0 22px;
       }
       .secret-reveal.show { display: block; }
       .secret-reveal .secret-label {
-        font-size: 0.9rem;
-        font-weight: 700;
+        font-size: 0.98rem;
+        font-weight: 900;
         color: var(--ink-dim);
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
+        margin-bottom: 10px;
       }
-      .secret-reveal .secret-num {
-        display: inline-block;
-        margin-top: 6px;
-        font-size: clamp(2.8rem, 11vw, 4.4rem);
+      .secret-badge {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 46px;
+        border-radius: 26px;
+        background: radial-gradient(circle at 50% 30%, rgba(253, 224, 71, 0.28), rgba(74, 222, 128, 0.18) 65%, rgba(16, 185, 129, 0.12));
+        border: 3px solid var(--gold-bright);
+        box-shadow: 0 0 32px rgba(251, 191, 36, 0.42), inset 0 0 22px rgba(253, 224, 71, 0.25);
+        animation: vault-pop 0.65s cubic-bezier(0.16, 1.75, 0.35, 1) both;
+      }
+      .secret-badge::before,
+      .secret-badge::after {
+        content: "✦";
+        position: absolute;
+        font-size: 1.5rem;
+        color: var(--gold-bright);
+        text-shadow: 0 0 12px var(--gold);
+        animation: star-twinkle 1.3s ease-in-out infinite alternate;
+      }
+      .secret-badge::before { left: -16px; top: -12px; }
+      .secret-badge::after { right: -16px; bottom: -10px; animation-delay: 0.45s; }
+
+      .secret-num {
+        font-size: clamp(3.2rem, 12vw, 5.2rem);
         font-weight: 900;
         line-height: 1;
-        padding: 12px 34px;
-        border-radius: 20px;
-        background: var(--safe-soft);
-        border: 2.5px solid var(--safe);
-        color: var(--safe);
         font-variant-numeric: tabular-nums;
-        animation: pop-in 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+        background: linear-gradient(120deg, #16a34a 0%, #f59e0b 35%, #fde047 55%, #10b981 100%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.35));
+        animation: gold-flow 2.2s linear infinite;
       }
-      .secret-reveal.lost .secret-num {
+      .secret-reveal.lost .secret-badge {
         background: var(--high-soft);
         border-color: var(--high);
-        color: var(--high);
+        box-shadow: 0 0 24px rgba(255, 107, 74, 0.35);
       }
-      @keyframes pop-in {
-        from { transform: scale(0.6); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
+      .secret-reveal.lost .secret-badge::before,
+      .secret-reveal.lost .secret-badge::after { display: none; }
+      .secret-reveal.lost .secret-num {
+        background: none;
+        color: var(--high);
+        filter: none;
+        animation: none;
       }
 
-      /* 視覺化數線進度條 */
+      @keyframes vault-pop {
+        0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
+        58% { transform: scale(1.14) rotate(2deg); opacity: 1; }
+        80% { transform: scale(0.95) rotate(-1deg); }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      }
+      @keyframes gold-flow {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 220% 50%; }
+      }
+      @keyframes star-twinkle {
+        0% { transform: scale(0.75) rotate(0deg); opacity: 0.65; }
+        100% { transform: scale(1.25) rotate(35deg); opacity: 1; }
+      }
+
+      /* ---------- 酷炫能量安全條 ---------- */
       .bar-wrap {
-        margin-top: 6px;
+        position: relative;
+        z-index: 3;
+        margin-top: 8px;
       }
       .bar-track {
         position: relative;
-        height: 26px;
+        height: 32px;
         border-radius: 999px;
         background: var(--track-bg);
-        border: 1.5px solid var(--panel-border);
+        border: 2px solid var(--panel-border);
         overflow: hidden;
+        box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.22);
       }
       .bar-eliminated-left,
       .bar-eliminated-right {
         position: absolute;
         top: 0;
         bottom: 0;
-        transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
       }
       .bar-eliminated-left {
         left: 0;
         background: repeating-linear-gradient(
           -45deg,
-          rgba(56, 189, 248, 0.16),
-          rgba(56, 189, 248, 0.16) 6px,
-          transparent 6px,
-          transparent 12px
+          rgba(56, 189, 248, 0.2),
+          rgba(56, 189, 248, 0.2) 7px,
+          transparent 7px,
+          transparent 14px
         );
       }
       .bar-eliminated-right {
         right: 0;
         background: repeating-linear-gradient(
           -45deg,
-          rgba(255, 107, 74, 0.16),
-          rgba(255, 107, 74, 0.16) 6px,
-          transparent 6px,
-          transparent 12px
+          rgba(255, 107, 74, 0.2),
+          rgba(255, 107, 74, 0.2) 7px,
+          transparent 7px,
+          transparent 14px
         );
       }
+      /* 淘汰區塊被切割瞬間的雷射掃過亮光 */
+      .bar-slice-flash {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 4;
+      }
+      .bar-slice-flash.high {
+        background: linear-gradient(90deg, rgba(255, 107, 74, 0.85), rgba(255, 107, 74, 0.15));
+        animation: slice-fade 0.65s ease-out forwards;
+      }
+      .bar-slice-flash.low {
+        background: linear-gradient(270deg, rgba(56, 189, 248, 0.85), rgba(56, 189, 248, 0.15));
+        animation: slice-fade 0.65s ease-out forwards;
+      }
+      @keyframes slice-fade {
+        0% { opacity: 0.95; }
+        100% { opacity: 0; }
+      }
+
+      /* 流動光澤安全區能量條 */
       .bar-safe {
         position: absolute;
-        top: 2px;
-        bottom: 2px;
+        top: 3px;
+        bottom: 3px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #38bdf8 0%, #4ade80 50%, #fbbf24 100%);
-        box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
-        transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-        min-width: 8px;
+        background: linear-gradient(90deg, #0ea5e9 0%, #22c55e 48%, #f59e0b 100%);
+        background-size: 200% 100%;
+        box-shadow: 0 0 18px rgba(34, 197, 94, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+        min-width: 12px;
+        z-index: 3;
+        overflow: hidden;
+        animation: bar-energy-flow 3.2s ease-in-out infinite;
       }
+      /* 能量條表面流動高光波 */
+      .bar-safe::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.52) 50%, transparent 80%);
+        transform: translateX(-120%);
+        animation: bar-shimmer 2.1s ease-in-out infinite;
+      }
+      /* 左右雷射夾門亮點 */
+      .bar-gate-left,
+      .bar-gate-right {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: #ffffff;
+        box-shadow: 0 0 10px #ffffff, 0 0 18px var(--gold-bright);
+        z-index: 4;
+        opacity: 0.92;
+      }
+      .bar-gate-left { left: 0; border-radius: 999px 0 0 999px; }
+      .bar-gate-right { right: 0; border-radius: 0 999px 999px 0; }
+
+      .stage.near .bar-safe {
+        background: linear-gradient(90deg, #f59e0b 0%, #ef4444 50%, #fbbf24 100%);
+        background-size: 200% 100%;
+        box-shadow: 0 0 24px rgba(245, 158, 11, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+        animation: bar-overdrive 0.8s ease-in-out infinite;
+      }
+      .stage.won .bar-safe {
+        background: linear-gradient(90deg, #fde047, #4ade80, #fde047);
+        box-shadow: 0 0 28px rgba(253, 224, 71, 0.95);
+      }
+
+      @keyframes bar-energy-flow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      @keyframes bar-shimmer {
+        0% { transform: translateX(-130%); }
+        60%, 100% { transform: translateX(150%); }
+      }
+      @keyframes bar-overdrive {
+        0%, 100% { filter: brightness(1); box-shadow: 0 0 16px rgba(245, 158, 11, 0.7); }
+        50% { filter: brightness(1.28); box-shadow: 0 0 30px rgba(239, 68, 68, 0.95); }
+      }
+
+      /* 切點雷射衝擊火花光柱 */
+      .bar-laser-beam {
+        position: absolute;
+        top: -6px;
+        bottom: -6px;
+        width: 4px;
+        border-radius: 999px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 6;
+      }
+      .bar-laser-beam.high {
+        background: #ffffff;
+        box-shadow: 0 0 14px var(--high), 0 0 28px var(--high);
+        animation: laser-zap 0.55s ease-out forwards;
+      }
+      .bar-laser-beam.low {
+        background: #ffffff;
+        box-shadow: 0 0 14px var(--low), 0 0 28px var(--low);
+        animation: laser-zap 0.55s ease-out forwards;
+      }
+      .bar-laser-beam.win {
+        width: 8px;
+        background: #ffffff;
+        box-shadow: 0 0 20px var(--gold-bright), 0 0 42px var(--safe);
+        animation: laser-zap-win 1.1s ease-out forwards;
+      }
+      @keyframes laser-zap {
+        0% { opacity: 1; transform: translateX(-50%) scaleY(1.3) scaleX(2.4); }
+        100% { opacity: 0; transform: translateX(-50%) scaleY(0.8) scaleX(0.4); }
+      }
+      @keyframes laser-zap-win {
+        0% { opacity: 1; transform: translateX(-50%) scaleY(1.6) scaleX(3.5); }
+        100% { opacity: 0; transform: translateX(-50%) scaleY(1) scaleX(0.5); }
+      }
+
+      /* 軌跡標記點 + 漣漪 */
       .bar-markers {
         position: relative;
-        height: 16px;
-        margin-top: 4px;
+        height: 28px;
+        margin-top: 6px;
       }
       .bar-dot {
         position: absolute;
         top: 2px;
-        width: 10px;
-        height: 10px;
+        width: 11px;
+        height: 11px;
         border-radius: 50%;
         transform: translateX(-50%);
-        border: 1.5px solid rgba(255, 255, 255, 0.85);
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        animation: dot-drop 0.36s cubic-bezier(0.2, 1.8, 0.4, 1) both;
       }
-      .bar-dot.high { background: var(--high); }
-      .bar-dot.low { background: var(--low); }
+      .bar-dot::after {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        opacity: 0;
+        animation: dot-ripple 0.65s ease-out;
+      }
+      .bar-dot.high { background: var(--high); color: var(--high); }
+      .bar-dot.low { background: var(--low); color: var(--low); }
       .bar-dot.win {
-        background: var(--gold);
-        width: 13px;
-        height: 13px;
-        top: 0;
-        box-shadow: 0 0 10px var(--gold);
+        background: var(--gold-bright);
+        color: var(--gold-bright);
+        width: 16px;
+        height: 16px;
+        top: -1px;
+        box-shadow: 0 0 14px var(--gold-bright), 0 0 24px var(--safe);
+        animation: dot-win-pulse 0.9s ease-in-out infinite alternate;
       }
+      .bar-dot-tag {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.7rem;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: inherit;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      }
+      @keyframes dot-drop {
+        from { transform: translateX(-50%) translateY(-12px) scale(0.4); opacity: 0; }
+        to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+      }
+      @keyframes dot-ripple {
+        0% { transform: scale(0.7); opacity: 0.9; }
+        100% { transform: scale(2.4); opacity: 0; }
+      }
+      @keyframes dot-win-pulse {
+        0% { transform: translateX(-50%) scale(1); }
+        100% { transform: translateX(-50%) scale(1.3); }
+      }
+
       .bar-scale {
         display: flex;
         justify-content: space-between;
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         font-weight: 700;
         color: var(--ink-dim);
         font-variant-numeric: tabular-nums;
@@ -533,7 +866,6 @@
         opacity: 0.55;
         cursor: not-allowed;
       }
-      /* 隱藏數字輸入框預設箭頭 */
       #guessInput::-webkit-outer-spin-button,
       #guessInput::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -705,35 +1037,24 @@
         color: var(--ink);
       }
 
-      /* 慶祝紙花 */
-      .confetti {
-        position: fixed;
-        top: -16px;
-        width: 10px;
-        height: 16px;
-        z-index: 50;
-        pointer-events: none;
-        border-radius: 2px;
-        animation: fall linear forwards;
-      }
-      @keyframes fall {
-        to { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
-      }
-
       @media (max-width: 480px) {
         .stats { gap: 6px; }
         .stat-card { padding: 10px 6px 12px; border-radius: 14px; }
         .stage { padding: 16px 14px 16px; border-radius: 20px; }
-        .bound-box { min-width: 82px; padding: 8px 10px; }
+        .bound-box { min-width: 88px; padding: 10px 10px; }
         #guessBtn { width: 100%; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .banner.show, .history li.new, .stage.shake, .tension-badge.show, .secret-reveal .secret-num { animation: none; }
-        .confetti { display: none; }
+        .banner.show, .banner::after, .history li.new, .stage.shake, .stage.won,
+        .tension-badge.show, .secret-badge, .secret-num, .bar-safe, .bar-safe::before,
+        .bar-dot, .bar-dot::after, .stage-shockwave.boom { animation: none !important; }
+        #fxCanvas { display: none; }
       }
     </style>
   </head>
   <body>
+    <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
     <main class="wrap">
       <header>
         <h1>🔐 終極密碼</h1>
@@ -775,6 +1096,8 @@
 
       <!-- 核心範圍舞台 -->
       <section class="stage" id="stage" aria-label="目前密碼範圍">
+        <div class="stage-shockwave" id="stageShockwave" aria-hidden="true"></div>
+
         <div class="range-header">
           <span class="range-title">📍 目前安全範圍</span>
           <span class="tension-badge" id="tensionBadge">🔥 超級接近！</span>
@@ -782,11 +1105,13 @@
 
         <div class="range-display" id="rangeDisplay">
           <div class="bound-box low" id="lowBox">
+            <span class="delta-chip" id="lowDelta" aria-hidden="true"></span>
             <div class="tag">下限 low</div>
             <div class="num" id="lowNum">1</div>
           </div>
           <div class="range-tilde" aria-hidden="true">～</div>
           <div class="bound-box high" id="highBox">
+            <span class="delta-chip" id="highDelta" aria-hidden="true"></span>
             <div class="tag">上限 high</div>
             <div class="num" id="highNum">100</div>
           </div>
@@ -794,15 +1119,20 @@
 
         <div class="secret-reveal" id="secretReveal">
           <div class="secret-label" id="secretLabel">終極密碼是</div>
-          <div class="secret-num" id="secretNum">42</div>
+          <div class="secret-badge">
+            <div class="secret-num" id="secretNum">42</div>
+          </div>
         </div>
 
-        <!-- 視覺化數線進度條 -->
+        <!-- 視覺化雷射能量安全條 -->
         <div class="bar-wrap" aria-hidden="true">
-          <div class="bar-track">
+          <div class="bar-track" id="barTrack">
             <div class="bar-eliminated-left" id="barLeft" style="width: 0%;"></div>
             <div class="bar-eliminated-right" id="barRight" style="width: 0%;"></div>
-            <div class="bar-safe" id="barSafe" style="left: 0%; width: 100%;"></div>
+            <div class="bar-safe" id="barSafe" style="left: 0%; width: 100%;">
+              <span class="bar-gate-left"></span>
+              <span class="bar-gate-right"></span>
+            </div>
           </div>
           <div class="bar-markers" id="barMarkers"></div>
           <div class="bar-scale">
@@ -897,6 +1227,7 @@
         };
 
         var els = {
+          fxCanvas: document.getElementById("fxCanvas"),
           modeBtns: document.querySelectorAll(".mode-btn"),
           soundBtn: document.getElementById("soundBtn"),
           countLabel: document.getElementById("countLabel"),
@@ -910,15 +1241,19 @@
           bannerTitle: document.getElementById("bannerTitle"),
           bannerTip: document.getElementById("bannerTip"),
           stage: document.getElementById("stage"),
+          stageShockwave: document.getElementById("stageShockwave"),
           tensionBadge: document.getElementById("tensionBadge"),
           rangeDisplay: document.getElementById("rangeDisplay"),
           lowBox: document.getElementById("lowBox"),
           highBox: document.getElementById("highBox"),
+          lowDelta: document.getElementById("lowDelta"),
+          highDelta: document.getElementById("highDelta"),
           lowNum: document.getElementById("lowNum"),
           highNum: document.getElementById("highNum"),
           secretReveal: document.getElementById("secretReveal"),
           secretLabel: document.getElementById("secretLabel"),
           secretNum: document.getElementById("secretNum"),
+          barTrack: document.getElementById("barTrack"),
           barLeft: document.getElementById("barLeft"),
           barRight: document.getElementById("barRight"),
           barSafe: document.getElementById("barSafe"),
@@ -946,6 +1281,275 @@
         var soundEnabled = false;
         var audioCtx = null;
         var state = null;
+        var displayLow = 1;
+        var displayHigh = 100;
+        var activeAnimTimer = null;
+        var revealAnimTimer = null;
+        var prefersReducedMotion =
+          typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Canvas 粒子＆煙火引擎 ---------- */
+        var fx = {
+          ctx: null,
+          w: 0,
+          h: 0,
+          particles: [],
+          running: false,
+          rafId: null,
+          timers: []
+        };
+
+        function initFxCanvas() {
+          if (!els.fxCanvas || typeof els.fxCanvas.getContext !== "function") return;
+          fx.ctx = els.fxCanvas.getContext("2d");
+          resizeFxCanvas();
+          if (typeof window !== "undefined" && window.addEventListener) {
+            window.addEventListener("resize", resizeFxCanvas);
+          }
+        }
+
+        function resizeFxCanvas() {
+          if (!els.fxCanvas || !fx.ctx || typeof window === "undefined") return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          fx.w = window.innerWidth || 800;
+          fx.h = window.innerHeight || 600;
+          els.fxCanvas.width = Math.floor(fx.w * dpr);
+          els.fxCanvas.height = Math.floor(fx.h * dpr);
+          fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function startFxLoop() {
+          if (fx.running || !fx.ctx || prefersReducedMotion) return;
+          fx.running = true;
+          var raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+
+          function frame() {
+            fx.ctx.clearRect(0, 0, fx.w, fx.h);
+            var next = [];
+            for (var i = 0; i < fx.particles.length; i++) {
+              var p = fx.particles[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += p.g;
+              p.vx *= p.drag;
+              p.vy *= p.drag;
+              p.rot += p.vrot;
+              p.life -= p.decay;
+              if (p.life <= 0) continue;
+
+              fx.ctx.save();
+              fx.ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+              fx.ctx.translate(p.x, p.y);
+              fx.ctx.rotate(p.rot);
+              fx.ctx.fillStyle = p.color;
+
+              if (p.shape === "spark") {
+                fx.ctx.shadowBlur = 10;
+                fx.ctx.shadowColor = p.color;
+                fx.ctx.beginPath();
+                fx.ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                fx.ctx.fill();
+              } else if (p.shape === "star") {
+                fx.ctx.shadowBlur = 12;
+                fx.ctx.shadowColor = p.color;
+                drawStar(fx.ctx, 0, 0, 5, p.size, p.size * 0.45);
+                fx.ctx.fill();
+              } else {
+                // 翻轉彩帶
+                var wobble = Math.cos(p.rot * 2);
+                fx.ctx.fillRect(-p.size, -p.size * 0.5 * wobble, p.size * 2, p.size * 0.9);
+              }
+              fx.ctx.restore();
+              next.push(p);
+            }
+            fx.particles = next;
+            if (fx.particles.length > 0) {
+              fx.rafId = raf(frame);
+            } else {
+              fx.running = false;
+              fx.ctx.clearRect(0, 0, fx.w, fx.h);
+            }
+          }
+          fx.rafId = raf(frame);
+        }
+
+        function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+          var rot = (Math.PI / 2) * 3;
+          var step = Math.PI / spikes;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - outerR);
+          for (var i = 0; i < spikes; i++) {
+            ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+            rot += step;
+            ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+            rot += step;
+          }
+          ctx.closePath();
+        }
+
+        function clearFx() {
+          fx.timers.forEach(function (id) { clearTimeout(id); });
+          fx.timers = [];
+          fx.particles = [];
+          if (fx.ctx) fx.ctx.clearRect(0, 0, fx.w, fx.h);
+        }
+
+        function spawnSparksAtElement(el, pctX, colorA, colorB, count) {
+          if (!fx.ctx || prefersReducedMotion || !el || typeof el.getBoundingClientRect !== "function") return;
+          var rect = el.getBoundingClientRect();
+          var ox = rect.left + (rect.width * pctX) / 100;
+          var oy = rect.top + rect.height / 2;
+          var palette = [colorA, colorB, "#ffffff", "#fde047"];
+          for (var i = 0; i < count; i++) {
+            var angle = Math.random() * Math.PI * 2;
+            var speed = 2.2 + Math.random() * 5.8;
+            fx.particles.push({
+              x: ox,
+              y: oy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 1.5,
+              g: 0.18,
+              drag: 0.96,
+              size: 2.2 + Math.random() * 2.8,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.2,
+              color: palette[i % palette.length],
+              shape: i % 4 === 0 ? "star" : "spark",
+              life: 1,
+              decay: 0.028 + Math.random() * 0.02
+            });
+          }
+          startFxLoop();
+        }
+
+        function spawnFirework(x, y, colors, count) {
+          if (!fx.ctx || prefersReducedMotion) return;
+          for (var i = 0; i < count; i++) {
+            var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+            var speed = 2.5 + Math.random() * 7.5;
+            fx.particles.push({
+              x: x,
+              y: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 1.2,
+              g: 0.12,
+              drag: 0.965,
+              size: 2.5 + Math.random() * 3.8,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.22,
+              color: colors[i % colors.length],
+              shape: i % 3 === 0 ? "star" : "spark",
+              life: 1,
+              decay: 0.013 + Math.random() * 0.012
+            });
+          }
+          startFxLoop();
+        }
+
+        function spawnConfettiBurst(originX, originY, count) {
+          if (!fx.ctx || prefersReducedMotion) return;
+          var colors = ["#f59e0b", "#fde047", "#4ade80", "#38bdf8", "#ff6b4a", "#f472b6", "#a78bfa"];
+          for (var i = 0; i < count; i++) {
+            var angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+            var speed = 5 + Math.random() * 10;
+            fx.particles.push({
+              x: originX + (Math.random() - 0.5) * 60,
+              y: originY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2,
+              g: 0.2,
+              drag: 0.985,
+              size: 4 + Math.random() * 4.5,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25,
+              color: colors[i % colors.length],
+              shape: "confetti",
+              life: 1.2,
+              decay: 0.009 + Math.random() * 0.006
+            });
+          }
+          startFxLoop();
+        }
+
+        function launchVictoryShow() {
+          if (!fx.ctx || prefersReducedMotion) return;
+          var rect = els.stage && typeof els.stage.getBoundingClientRect === "function"
+            ? els.stage.getBoundingClientRect()
+            : { left: fx.w * 0.25, top: fx.h * 0.25, width: fx.w * 0.5, height: 200 };
+          var cx = rect.left + rect.width / 2;
+          var cy = rect.top + rect.height * 0.45;
+
+          // 第一波：從密碼舞台中心炸開的金色大煙火＋彩帶噴泉
+          spawnFirework(cx, cy, ["#fde047", "#fbbf24", "#4ade80", "#ffffff"], 54);
+          spawnConfettiBurst(cx, cy, 55);
+
+          // 連續空中煙火
+          var bursts = [
+            { delay: 240, x: fx.w * 0.22, y: fx.h * 0.28, c: ["#38bdf8", "#fde047", "#ffffff", "#4ade80"], n: 40 },
+            { delay: 460, x: fx.w * 0.78, y: fx.h * 0.26, c: ["#ff6b4a", "#f472b6", "#fde047", "#ffffff"], n: 42 },
+            { delay: 760, x: fx.w * 0.5, y: fx.h * 0.2, c: ["#4ade80", "#fde047", "#38bdf8", "#f59e0b"], n: 48 },
+            { delay: 1080, x: fx.w * 0.34, y: fx.h * 0.36, c: ["#a78bfa", "#f472b6", "#fde047", "#ffffff"], n: 34 },
+            { delay: 1320, x: fx.w * 0.68, y: fx.h * 0.35, c: ["#fbbf24", "#4ade80", "#38bdf8", "#ffffff"], n: 36 }
+          ];
+          bursts.forEach(function (b) {
+            fx.timers.push(setTimeout(function () {
+              spawnFirework(b.x, b.y, b.c, b.n);
+            }, b.delay));
+          });
+        }
+
+        /* ---------- 音效引擎 ---------- */
+        function playTone(type) {
+          if (!soundEnabled) return;
+          try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var now = audioCtx.currentTime;
+            var notes = [];
+            if (type === "tick") {
+              notes = [{ f: 680 + Math.random() * 140, t: 0, d: 0.032, v: 0.045 }];
+            } else if (type === "lock") {
+              notes = [{ f: 520, t: 0, d: 0.06, v: 0.09 }, { f: 780, t: 0.04, d: 0.09, v: 0.09 }];
+            } else if (type === "high") {
+              notes = [{ f: 420, t: 0, d: 0.1, v: 0.1 }, { f: 310, t: 0.08, d: 0.12, v: 0.1 }];
+            } else if (type === "low") {
+              notes = [{ f: 320, t: 0, d: 0.1, v: 0.1 }, { f: 440, t: 0.08, d: 0.12, v: 0.1 }];
+            } else if (type === "warn") {
+              notes = [{ f: 220, t: 0, d: 0.12, v: 0.1 }];
+            } else if (type === "win") {
+              notes = [
+                { f: 523.25, t: 0, d: 0.11, v: 0.13 },
+                { f: 659.25, t: 0.09, d: 0.11, v: 0.13 },
+                { f: 783.99, t: 0.18, d: 0.13, v: 0.14 },
+                { f: 1046.5, t: 0.29, d: 0.22, v: 0.15 },
+                { f: 1318.5, t: 0.44, d: 0.34, v: 0.14 }
+              ];
+            } else if (type === "lose") {
+              notes = [
+                { f: 349.23, t: 0, d: 0.16, v: 0.12 },
+                { f: 293.66, t: 0.16, d: 0.18, v: 0.12 },
+                { f: 233.08, t: 0.34, d: 0.32, v: 0.12 }
+              ];
+            }
+            notes.forEach(function (n) {
+              var osc = audioCtx.createOscillator();
+              var gain = audioCtx.createGain();
+              osc.type = type === "win" ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(n.f, now + n.t);
+              gain.gain.setValueAtTime(0.001, now + n.t);
+              gain.gain.exponentialRampToValueAtTime(n.v || 0.11, now + n.t + 0.012);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + n.t);
+              osc.stop(now + n.t + n.d + 0.02);
+            });
+          } catch (e) {}
+        }
 
         function storageKey(modeId) {
           return "ultimate_code_best_" + modeId;
@@ -967,45 +1571,6 @@
           return false;
         }
 
-        function playTone(type) {
-          if (!soundEnabled) return;
-          try {
-            var Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            if (!audioCtx) audioCtx = new Ctx();
-            if (audioCtx.state === "suspended") audioCtx.resume();
-            var now = audioCtx.currentTime;
-            var notes = [];
-            if (type === "high") notes = [{ f: 420, t: 0, d: 0.11 }, { f: 320, t: 0.08, d: 0.13 }];
-            else if (type === "low") notes = [{ f: 320, t: 0, d: 0.11 }, { f: 440, t: 0.08, d: 0.13 }];
-            else if (type === "warn") notes = [{ f: 220, t: 0, d: 0.12 }];
-            else if (type === "win") notes = [
-              { f: 523.25, t: 0, d: 0.12 },
-              { f: 659.25, t: 0.1, d: 0.12 },
-              { f: 783.99, t: 0.2, d: 0.14 },
-              { f: 1046.5, t: 0.32, d: 0.3 }
-            ];
-            else if (type === "lose") notes = [
-              { f: 349.23, t: 0, d: 0.16 },
-              { f: 293.66, t: 0.16, d: 0.18 },
-              { f: 233.08, t: 0.34, d: 0.32 }
-            ];
-            notes.forEach(function (n) {
-              var osc = audioCtx.createOscillator();
-              var gain = audioCtx.createGain();
-              osc.type = type === "win" ? "triangle" : "sine";
-              osc.frequency.setValueAtTime(n.f, now + n.t);
-              gain.gain.setValueAtTime(0.001, now + n.t);
-              gain.gain.exponentialRampToValueAtTime(0.12, now + n.t + 0.02);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-              osc.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start(now + n.t);
-              osc.stop(now + n.t + n.d + 0.02);
-            });
-          } catch (e) {}
-        }
-
         function randint(min, max) {
           return Math.floor(Math.random() * (max - min + 1)) + min;
         }
@@ -1016,7 +1581,7 @@
             els.bestVal.textContent = "–";
             els.bestUnit.textContent = "";
           } else {
-            els.bestVal.textContent = best;
+            els.bestVal.textContent = String(best);
             els.bestUnit.textContent = " 次";
           }
         }
@@ -1041,15 +1606,16 @@
           }
         }
 
-        function paintBar() {
+        /* ---------- 數線與雷射特效 ---------- */
+        function paintBarAt(curLow, curHigh) {
           var total = currentMode.max - currentMode.min + 1;
-          var leftCount = state.low - currentMode.min;
-          var rightCount = currentMode.max - state.high;
-          var safeCount = state.high - state.low + 1;
+          var leftCount = curLow - currentMode.min;
+          var rightCount = currentMode.max - curHigh;
+          var safeCount = Math.max(1, curHigh - curLow + 1);
 
-          var leftPct = (leftCount / total) * 100;
-          var rightPct = (rightCount / total) * 100;
-          var safePct = Math.max((safeCount / total) * 100, 1.5);
+          var leftPct = Math.max(0, (leftCount / total) * 100);
+          var rightPct = Math.max(0, (rightCount / total) * 100);
+          var safePct = Math.max((safeCount / total) * 100, 1.8);
           var clampedLeft = Math.min(leftPct, 100 - safePct);
 
           els.barLeft.style.width = leftPct + "%";
@@ -1058,14 +1624,228 @@
           els.barSafe.style.width = safePct + "%";
         }
 
+        function fireBarSliceEffect(side, prevBound, newBound) {
+          if (!els.barTrack) return;
+          var total = currentMode.max - currentMode.min + 1;
+          var flash = document.createElement("div");
+          flash.className = "bar-slice-flash " + side;
+
+          var cutPct;
+          if (side === "high") {
+            var cutStart = ((newBound - currentMode.min + 1) / total) * 100;
+            var cutEnd = ((prevBound - currentMode.min + 1) / total) * 100;
+            flash.style.left = Math.max(0, cutStart) + "%";
+            flash.style.width = Math.max(1.5, cutEnd - cutStart) + "%";
+            cutPct = cutStart;
+          } else {
+            var lStart = ((prevBound - currentMode.min) / total) * 100;
+            var lEnd = ((newBound - currentMode.min) / total) * 100;
+            flash.style.left = Math.max(0, lStart) + "%";
+            flash.style.width = Math.max(1.5, lEnd - lStart) + "%";
+            cutPct = lEnd;
+          }
+          els.barTrack.appendChild(flash);
+
+          var beam = document.createElement("div");
+          beam.className = "bar-laser-beam " + side;
+          beam.style.left = Math.max(0, Math.min(100, cutPct)) + "%";
+          els.barTrack.appendChild(beam);
+
+          if (side === "high") {
+            spawnSparksAtElement(els.barTrack, cutPct, "#ff6b4a", "#fbbf24", 16);
+          } else {
+            spawnSparksAtElement(els.barTrack, cutPct, "#38bdf8", "#4ade80", 16);
+          }
+
+          setTimeout(function () {
+            flash.remove();
+            beam.remove();
+          }, 720);
+        }
+
+        function fireWinLaserOnBar(ansVal) {
+          if (!els.barTrack) return;
+          var total = currentMode.max - currentMode.min;
+          var pct = ((ansVal - currentMode.min) / total) * 100;
+          var beam = document.createElement("div");
+          beam.className = "bar-laser-beam win";
+          beam.style.left = pct + "%";
+          els.barTrack.appendChild(beam);
+          spawnSparksAtElement(els.barTrack, pct, "#fde047", "#4ade80", 28);
+          setTimeout(function () { beam.remove(); }, 1150);
+        }
+
         function addBarMarker(val, cls) {
           var total = currentMode.max - currentMode.min;
           var pct = ((val - currentMode.min) / total) * 100;
+          // 移除前一個標記的小數字標籤，只保留最新這顆（與最終命中）避免擁擠
+          var oldTags = els.barMarkers.children;
+          for (var i = 0; i < oldTags.length; i++) {
+            if (oldTags[i].children && oldTags[i].children.length > 0 && cls !== "win") {
+              oldTags[i].innerHTML = "";
+            }
+          }
           var dot = document.createElement("span");
           dot.className = "bar-dot " + cls;
           dot.style.left = pct + "%";
           dot.title = "猜過 " + val;
+
+          var label = document.createElement("span");
+          label.className = "bar-dot-tag";
+          label.textContent = String(val);
+          dot.appendChild(label);
+
           els.barMarkers.appendChild(dot);
+        }
+
+        /* ---------- 數字逐格跳動動畫（同步帶動下方 Bar 與剩餘可能） ---------- */
+        function stopRangeAnimation() {
+          if (activeAnimTimer !== null) {
+            clearTimeout(activeAnimTimer);
+            activeAnimTimer = null;
+          }
+          if (revealAnimTimer !== null) {
+            clearTimeout(revealAnimTimer);
+            revealAnimTimer = null;
+          }
+          els.lowBox.classList.remove("counting", "locked-low");
+          els.highBox.classList.remove("counting", "locked-high");
+          els.lowNum.classList.remove("tick-up", "tick-down");
+          els.highNum.classList.remove("tick-up", "tick-down");
+        }
+
+        function showDeltaChip(chipEl, text) {
+          chipEl.textContent = text;
+          chipEl.classList.remove("pop");
+          void chipEl.offsetWidth;
+          chipEl.classList.add("pop");
+        }
+
+        function animateRangeTransition(side, fromVal, toVal) {
+          stopRangeAnimation();
+
+          var boxEl = side === "high" ? els.highBox : els.lowBox;
+          var numEl = side === "high" ? els.highNum : els.lowNum;
+          var chipEl = side === "high" ? els.highDelta : els.lowDelta;
+          var diff = toVal - fromVal;
+          var absDiff = Math.abs(diff);
+          var dir = diff > 0 ? 1 : -1;
+
+          // 顯示縮減幅度浮動標籤（如 -51 或 +23）
+          showDeltaChip(chipEl, (diff > 0 ? "+" : "") + diff);
+
+          if (prefersReducedMotion || absDiff === 0) {
+            displayLow = state.low;
+            displayHigh = state.high;
+            els.lowNum.textContent = String(state.low);
+            els.highNum.textContent = String(state.high);
+            els.remainVal.textContent = String(state.high - state.low + 1);
+            paintBarAt(displayLow, displayHigh);
+            return;
+          }
+
+          // 建立一個個跳動的數字序列：
+          // 差距 <= 80 時 100% 逐一跳動（例如 99→98→97...→49）
+          // 大範圍模式差距 > 80 時前段快轉、最後 28 個數字逐一減速跳動，既酷炫又不拖泥帶水
+          var sequence = [];
+          if (absDiff <= 80) {
+            for (var v = fromVal + dir; v !== toVal + dir; v += dir) {
+              sequence.push(v);
+            }
+          } else {
+            var tailStart = toVal - dir * 28;
+            var fastSteps = 18;
+            for (var s = 1; s <= fastSteps; s++) {
+              var val = Math.round(fromVal + (tailStart - fromVal) * (s / fastSteps));
+              if (sequence.length === 0 || sequence[sequence.length - 1] !== val) {
+                sequence.push(val);
+              }
+            }
+            for (var tv = tailStart + dir; tv !== toVal + dir; tv += dir) {
+              sequence.push(tv);
+            }
+          }
+
+          var totalSteps = sequence.length;
+          // 總時間控制在約 320ms ~ 760ms，越接近終點越慢（保險箱轉盤收斂感）
+          var totalDuration = Math.min(760, Math.max(300, totalSteps * 18));
+          var weights = [];
+          var weightSum = 0;
+          for (var i = 0; i < totalSteps; i++) {
+            var t = (i + 1) / totalSteps;
+            var w = 0.45 + 1.85 * t * t; // ease-out 尾段減速
+            weights.push(w);
+            weightSum += w;
+          }
+
+          boxEl.classList.add("counting");
+          var idx = 0;
+          var lastTickSoundAt = 0;
+
+          function step() {
+            var cur = sequence[idx];
+            if (side === "high") {
+              displayHigh = cur;
+              els.highNum.textContent = String(cur);
+            } else {
+              displayLow = cur;
+              els.lowNum.textContent = String(cur);
+            }
+            els.remainVal.textContent = String(Math.max(1, displayHigh - displayLow + 1));
+            paintBarAt(displayLow, displayHigh);
+
+            // 數字微彈跳節奏
+            var tickCls = dir > 0 ? "tick-up" : "tick-down";
+            numEl.classList.remove("tick-up", "tick-down");
+            void numEl.offsetWidth;
+            numEl.classList.add(tickCls);
+
+            // 節流播轉盤滴答聲
+            var nowMs = Date.now();
+            if (nowMs - lastTickSoundAt > 55) {
+              playTone("tick");
+              lastTickSoundAt = nowMs;
+            }
+
+            idx += 1;
+            if (idx < totalSteps) {
+              var delay = Math.max(12, Math.round((weights[idx] / weightSum) * totalDuration));
+              activeAnimTimer = setTimeout(step, delay);
+            } else {
+              activeAnimTimer = null;
+              numEl.classList.remove("tick-up", "tick-down");
+              boxEl.classList.remove("counting");
+              boxEl.classList.add(side === "high" ? "locked-high" : "locked-low");
+              playTone("lock");
+              setTimeout(function () {
+                boxEl.classList.remove("locked-high", "locked-low");
+              }, 500);
+            }
+          }
+
+          // 第一步立即執行，確保畫面瞬間有反應且狀態即時同步
+          step();
+        }
+
+        /* ---------- 猜中大數字老虎機解密滾動 ---------- */
+        function animateSecretReveal(targetAns) {
+          if (prefersReducedMotion) {
+            els.secretNum.textContent = String(targetAns);
+            return;
+          }
+          var ticks = 10;
+          var i = 0;
+          function spin() {
+            if (i < ticks) {
+              els.secretNum.textContent = String(randint(currentMode.min, currentMode.max));
+              i += 1;
+              revealAnimTimer = setTimeout(spin, 28 + i * 7);
+            } else {
+              revealAnimTimer = null;
+              els.secretNum.textContent = String(targetAns);
+            }
+          }
+          spin();
         }
 
         function paintPythonPeek() {
@@ -1095,26 +1875,10 @@
           els.stage.classList.add("shake");
         }
 
-        function flashBound(boxEl, cls) {
-          boxEl.classList.remove("low-hit", "high-hit");
-          void boxEl.offsetWidth;
-          boxEl.classList.add(cls);
-          setTimeout(function () { boxEl.classList.remove(cls); }, 380);
-        }
-
-        function confetti() {
-          var colors = ["#f59e0b", "#ff6b4a", "#38bdf8", "#4ade80", "#f472b6", "#fbbf24"];
-          for (var i = 0; i < 44; i++) {
-            var piece = document.createElement("div");
-            piece.className = "confetti";
-            piece.style.left = Math.random() * 100 + "vw";
-            piece.style.background = colors[i % colors.length];
-            piece.style.animationDuration = (1.6 + Math.random() * 1.5) + "s";
-            piece.style.animationDelay = (Math.random() * 0.45) + "s";
-            piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
-            document.body.appendChild(piece);
-            (function (p) { setTimeout(function () { p.remove(); }, 4100); })(piece);
-          }
+        function triggerShockwave() {
+          els.stageShockwave.classList.remove("boom");
+          void els.stageShockwave.offsetWidth;
+          els.stageShockwave.classList.add("boom");
         }
 
         function addHistory(step, g, prevLow, prevHigh, newLow, newHigh, kind) {
@@ -1155,6 +1919,9 @@
         }
 
         function resetGame() {
+          stopRangeAnimation();
+          clearFx();
+
           var m = currentMode;
           state = {
             ans: randint(m.min, m.max),
@@ -1165,6 +1932,8 @@
             over: false,
             won: false
           };
+          displayLow = m.min;
+          displayHigh = m.max;
 
           els.countLabel.textContent = m.maxTries ? "剩餘／已猜" : "已猜次數";
           els.countVal.textContent = m.maxTries ? ("0/" + m.maxTries) : "0";
@@ -1178,17 +1947,20 @@
           els.bannerTip.textContent = "";
 
           els.stage.className = "stage";
+          els.stageShockwave.classList.remove("boom");
           els.tensionBadge.className = "tension-badge";
           els.rangeDisplay.style.display = "flex";
           els.secretReveal.className = "secret-reveal";
           els.lowNum.textContent = String(m.min);
           els.highNum.textContent = String(m.max);
+          els.lowDelta.classList.remove("pop");
+          els.highDelta.classList.remove("pop");
 
           els.scaleMin.textContent = String(m.min);
           els.scaleMid.textContent = String(Math.floor((m.min + m.max) / 2));
           els.scaleMax.textContent = String(m.max);
           els.barMarkers.innerHTML = "";
-          paintBar();
+          paintBarAt(displayLow, displayHigh);
 
           var modeDesc = m.maxTries
             ? ("電腦想好了一個 " + m.min + "～" + m.max + " 的整數，你有 " + m.maxTries + " 次機會！")
@@ -1239,24 +2011,31 @@
             return;
           }
 
+          // 若上次動畫還在跳，先對齊起點避免跳號
+          var animFromLow = displayLow;
+          var animFromHigh = displayHigh;
           var prevLow = state.low;
           var prevHigh = state.high;
+
           state.guess = g;
           state.count += 1;
           els.guessInput.value = "";
 
+          var sideChanged = null;
           if (g > state.ans) {
             state.high = g - 1;
-            flashBound(els.highBox, "high-hit");
+            sideChanged = "high";
             addBarMarker(g, "high");
+            fireBarSliceEffect("high", prevHigh, state.high);
             addHistory(state.count, g, prevLow, prevHigh, state.low, state.high, "high");
             els.message.innerHTML =
               "<span class='c-high'>📉 " + g + " 太大了！</span>密碼比 " + g + " 小 → 範圍縮成 <b>" + state.low + "～" + state.high + "</b>";
             playTone("high");
           } else if (g < state.ans) {
             state.low = g + 1;
-            flashBound(els.lowBox, "low-hit");
+            sideChanged = "low";
             addBarMarker(g, "low");
+            fireBarSliceEffect("low", prevLow, state.low);
             addHistory(state.count, g, prevLow, prevHigh, state.low, state.high, "low");
             els.message.innerHTML =
               "<span class='c-low'>📈 " + g + " 太小了！</span>密碼比 " + g + " 大 → 範圍縮成 <b>" + state.low + "～" + state.high + "</b>";
@@ -1266,32 +2045,48 @@
             state.won = true;
             state.low = g;
             state.high = g;
+            displayLow = g;
+            displayHigh = g;
             addBarMarker(g, "win");
+            fireWinLaserOnBar(g);
             addHistory(state.count, g, prevLow, prevHigh, g, g, "win");
             finishWin();
             return;
           }
 
-          // 更新儀表與數線
+          // 更新次數與輸入框範圍
           var remain = state.high - state.low + 1;
           els.countVal.textContent = currentMode.maxTries
             ? (state.count + "/" + currentMode.maxTries)
             : String(state.count);
-          els.remainVal.textContent = String(remain);
-          els.lowNum.textContent = String(state.low);
-          els.highNum.textContent = String(state.high);
           els.guessInput.min = String(state.low);
           els.guessInput.max = String(state.high);
           els.guessInput.placeholder = "輸入 " + state.low + "～" + state.high;
           paintLives();
-          paintBar();
 
           // 檢查限次版是否次數用完
           if (currentMode.maxTries && state.count >= currentMode.maxTries) {
             state.over = true;
             state.won = false;
+            displayLow = state.low;
+            displayHigh = state.high;
+            els.lowNum.textContent = String(state.low);
+            els.highNum.textContent = String(state.high);
+            els.remainVal.textContent = String(remain);
+            paintBarAt(displayLow, displayHigh);
             finishLose();
             return;
+          }
+
+          // 啟動數字逐格跳動＋同步能量條收縮動畫（若另一側動畫尚未跑完，先對齊避免殘留）
+          if (sideChanged === "high") {
+            displayLow = state.low;
+            els.lowNum.textContent = String(state.low);
+            animateRangeTransition("high", animFromHigh, state.high);
+          } else if (sideChanged === "low") {
+            displayHigh = state.high;
+            els.highNum.textContent = String(state.high);
+            animateRangeTransition("low", animFromLow, state.low);
           }
 
           if (remain <= 5) {
@@ -1310,6 +2105,7 @@
         }
 
         function finishWin() {
+          stopRangeAnimation();
           var isNewBest = saveBest(currentMode.id, state.count);
           els.countVal.textContent = currentMode.maxTries
             ? (state.count + "/" + currentMode.maxTries)
@@ -1317,15 +2113,16 @@
           els.remainVal.textContent = "1";
           paintBest();
           paintLives();
-          paintBar();
+          paintBarAt(state.ans, state.ans);
 
           els.stage.classList.remove("near");
           els.stage.classList.add("won");
+          triggerShockwave();
           els.tensionBadge.classList.remove("show");
           els.rangeDisplay.style.display = "none";
           els.secretReveal.className = "secret-reveal show";
-          els.secretLabel.textContent = "🎯 破譯成功！終極密碼是";
-          els.secretNum.textContent = String(state.ans);
+          els.secretLabel.textContent = "🔓 密碼破解成功！終極密碼是";
+          animateSecretReveal(state.ans);
 
           els.bannerTitle.textContent = "🏆 猜中了！答案就是 " + state.ans + "，一共猜了 " + state.count + " 次！";
           els.bannerTip.textContent = strategyTip(state.count, currentMode.optimal, isNewBest);
@@ -1339,13 +2136,15 @@
 
           paintPythonPeek();
           playTone("win");
-          confetti();
-          setTimeout(function () { if (state.over) els.guessBtn.focus(); }, 120);
+          launchVictoryShow();
+          setTimeout(function () { if (state.over) els.guessBtn.focus(); }, 140);
         }
 
         function finishLose() {
+          stopRangeAnimation();
           els.stage.classList.remove("near");
           els.stage.classList.add("lost");
+          triggerShake();
           els.tensionBadge.classList.remove("show");
           els.rangeDisplay.style.display = "none";
           els.secretReveal.className = "secret-reveal show lost";
@@ -1364,7 +2163,7 @@
 
           paintPythonPeek();
           playTone("lose");
-          setTimeout(function () { if (state.over) els.guessBtn.focus(); }, 120);
+          setTimeout(function () { if (state.over) els.guessBtn.focus(); }, 140);
         }
 
         // 事件綁定
@@ -1399,6 +2198,7 @@
           }
         });
 
+        initFxCanvas();
         resetGame();
       })();
     </script>
