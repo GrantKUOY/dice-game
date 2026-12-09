@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>終極密碼｜資訊課體驗小遊戲</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button { min-height: 2.75rem; }
+
+      :root {
+        --bg-1: #0e3a45;
+        --bg-2: #14532d;
+        --panel: rgba(255, 255, 255, 0.08);
+        --panel-strong: rgba(255, 255, 255, 0.13);
+        --panel-border: rgba(255, 255, 255, 0.16);
+        --ink: #f7fafc;
+        --ink-dim: #c9d8dc;
+        --high: #ff6b4a;
+        --high-soft: rgba(255, 107, 74, 0.18);
+        --low: #38bdf8;
+        --low-soft: rgba(56, 189, 248, 0.18);
+        --safe: #4ade80;
+        --safe-soft: rgba(74, 222, 128, 0.22);
+        --gold: #fbbf24;
+        --btn: #f59e0b;
+        --btn-hover: #fbbf24;
+        --btn-ink: #451a03;
+        --input-bg: rgba(0, 0, 0, 0.28);
+        --history-bg: rgba(0, 0, 0, 0.22);
+        --track-bg: rgba(0, 0, 0, 0.34);
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg-1: #bae6fd;
+          --bg-2: #bbf7d0;
+          --panel: rgba(255, 255, 255, 0.74);
+          --panel-strong: rgba(255, 255, 255, 0.9);
+          --panel-border: rgba(15, 60, 70, 0.15);
+          --ink: #12303a;
+          --ink-dim: #47636c;
+          --high: #e14b2a;
+          --high-soft: rgba(225, 75, 42, 0.16);
+          --low: #0284c7;
+          --low-soft: rgba(2, 132, 199, 0.15);
+          --safe: #16a34a;
+          --safe-soft: rgba(22, 163, 74, 0.18);
+          --gold: #b45309;
+          --input-bg: rgba(255, 255, 255, 0.92);
+          --history-bg: rgba(255, 255, 255, 0.62);
+          --track-bg: rgba(18, 48, 58, 0.12);
+          --shadow: 0 18px 40px rgba(18, 60, 70, 0.16);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(150deg, var(--bg-1) 0%, var(--bg-2) 100%);
+        background-attachment: fixed;
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 20px 16px 32px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 14px;
+      }
+      h1 {
+        margin: 4px 0 4px;
+        font-size: clamp(1.75rem, 5.5vw, 2.6rem);
+        font-weight: 900;
+        letter-spacing: 0.04em;
+      }
+      .subtitle {
+        margin: 0 0 14px;
+        color: var(--ink-dim);
+        font-size: clamp(0.95rem, 3vw, 1.05rem);
+        font-weight: 500;
+      }
+      .subtitle strong { color: var(--gold); }
+
+      /* ---------- 模式切換列 ---------- */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .modes {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        background: var(--history-bg);
+        border: 1.5px solid var(--panel-border);
+        border-radius: 999px;
+        padding: 5px;
+      }
+      .mode-btn {
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        background: transparent;
+        border: none;
+        border-radius: 999px;
+        padding: 8px 16px;
+        min-height: 2.4rem;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, transform 0.12s;
+      }
+      .mode-btn:hover { color: var(--ink); }
+      .mode-btn.active {
+        background: linear-gradient(180deg, var(--btn-hover), var(--btn));
+        color: var(--btn-ink);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      }
+      .sound-btn {
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        background: var(--panel);
+        border: 1.5px solid var(--panel-border);
+        border-radius: 999px;
+        padding: 8px 14px;
+        min-height: 2.4rem;
+        cursor: pointer;
+        transition: border-color 0.2s, color 0.2s;
+      }
+      .sound-btn:hover { border-color: var(--ink-dim); color: var(--ink); }
+      .sound-btn[aria-pressed="true"] {
+        border-color: var(--safe);
+        color: var(--ink);
+      }
+
+      /* ---------- 狀態儀表板 ---------- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .stat-card {
+        background: var(--panel);
+        border: 1.5px solid var(--panel-border);
+        border-radius: 18px;
+        padding: 12px 10px 14px;
+        text-align: center;
+        backdrop-filter: blur(4px);
+      }
+      .stat-card .label {
+        font-size: clamp(0.84rem, 2.8vw, 0.96rem);
+        font-weight: 700;
+        color: var(--ink-dim);
+        letter-spacing: 0.06em;
+      }
+      .stat-card .val {
+        font-size: clamp(1.9rem, 6.5vw, 2.7rem);
+        font-weight: 900;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        margin-top: 2px;
+      }
+      .stat-card .val small {
+        font-size: 0.44em;
+        font-weight: 700;
+        color: var(--ink-dim);
+      }
+      .stat-card.tries .val { color: var(--gold); }
+      .stat-card.remain .val { color: var(--safe); }
+      .stat-card.best .val { color: var(--low); }
+
+      .lives-dots {
+        display: none;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .lives-dots.show { display: flex; }
+      .lives-dots i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--gold);
+        border: 2px solid var(--gold);
+        display: block;
+        transition: transform 0.25s, background 0.25s, opacity 0.25s;
+      }
+      .lives-dots i.used {
+        background: transparent;
+        border-color: var(--ink-dim);
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+      .lives-dots i.danger {
+        background: var(--high);
+        border-color: var(--high);
+      }
+
+      /* ---------- 結果橫幅 ---------- */
+      .banner {
+        display: none;
+        text-align: center;
+        padding: 16px 18px;
+        border-radius: 18px;
+        margin-bottom: 16px;
+        background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+        color: #451a03;
+        box-shadow: var(--shadow);
+      }
+      .banner.show {
+        display: block;
+        animation: banner-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+      }
+      .banner.lose {
+        background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
+        color: #082f49;
+      }
+      .banner .title {
+        font-weight: 900;
+        font-size: clamp(1.25rem, 4.8vw, 1.8rem);
+      }
+      .banner .tip {
+        margin-top: 6px;
+        font-size: clamp(0.9rem, 3vw, 1.02rem);
+        font-weight: 700;
+        opacity: 0.92;
+      }
+      @keyframes banner-in {
+        from { transform: scale(0.84) translateY(-10px); opacity: 0; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+      }
+
+      /* ---------- 核心範圍舞台 ---------- */
+      .stage {
+        background: var(--panel);
+        border: 2px solid var(--panel-border);
+        border-radius: 24px;
+        padding: 22px 20px 20px;
+        margin-bottom: 14px;
+        backdrop-filter: blur(4px);
+        transition: border-color 0.25s, box-shadow 0.25s;
+      }
+      .stage.near {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+      }
+      .stage.won {
+        border-color: var(--safe);
+        box-shadow: 0 0 0 3px var(--safe-soft);
+      }
+      .stage.lost {
+        border-color: var(--high);
+        box-shadow: 0 0 0 3px var(--high-soft);
+      }
+      .stage.shake {
+        animation: shake 0.36s ease;
+      }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+      }
+
+      .range-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .range-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        letter-spacing: 0.08em;
+      }
+      .tension-badge {
+        display: none;
+        font-size: 0.85rem;
+        font-weight: 900;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--high-soft);
+        color: var(--high);
+        border: 1.5px solid var(--high);
+      }
+      .tension-badge.show {
+        display: inline-block;
+        animation: pulse 1.1s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+
+      .range-display {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(12px, 4vw, 28px);
+        margin: 6px 0 18px;
+      }
+      .bound-box {
+        min-width: clamp(92px, 24vw, 150px);
+        background: var(--history-bg);
+        border: 2px solid var(--panel-border);
+        border-radius: 18px;
+        padding: 10px 14px;
+        text-align: center;
+        transition: border-color 0.25s, transform 0.25s;
+      }
+      .bound-box.low-hit {
+        border-color: var(--low);
+        transform: scale(1.05);
+      }
+      .bound-box.high-hit {
+        border-color: var(--high);
+        transform: scale(1.05);
+      }
+      .bound-box .tag {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        letter-spacing: 0.08em;
+      }
+      .bound-box .num {
+        font-size: clamp(2.1rem, 8vw, 3.3rem);
+        font-weight: 900;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+      .bound-box.low .num { color: var(--low); }
+      .bound-box.high .num { color: var(--high); }
+
+      .range-tilde {
+        font-size: clamp(1.5rem, 5vw, 2.2rem);
+        font-weight: 900;
+        color: var(--ink-dim);
+      }
+
+      /* 密碼揭曉框（猜中或結束時取代區間顯示） */
+      .secret-reveal {
+        display: none;
+        text-align: center;
+        margin: 4px 0 16px;
+      }
+      .secret-reveal.show { display: block; }
+      .secret-reveal .secret-label {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        letter-spacing: 0.12em;
+      }
+      .secret-reveal .secret-num {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: clamp(2.8rem, 11vw, 4.4rem);
+        font-weight: 900;
+        line-height: 1;
+        padding: 12px 34px;
+        border-radius: 20px;
+        background: var(--safe-soft);
+        border: 2.5px solid var(--safe);
+        color: var(--safe);
+        font-variant-numeric: tabular-nums;
+        animation: pop-in 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+      }
+      .secret-reveal.lost .secret-num {
+        background: var(--high-soft);
+        border-color: var(--high);
+        color: var(--high);
+      }
+      @keyframes pop-in {
+        from { transform: scale(0.6); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+
+      /* 視覺化數線進度條 */
+      .bar-wrap {
+        margin-top: 6px;
+      }
+      .bar-track {
+        position: relative;
+        height: 26px;
+        border-radius: 999px;
+        background: var(--track-bg);
+        border: 1.5px solid var(--panel-border);
+        overflow: hidden;
+      }
+      .bar-eliminated-left,
+      .bar-eliminated-right {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .bar-eliminated-left {
+        left: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(56, 189, 248, 0.16),
+          rgba(56, 189, 248, 0.16) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+      }
+      .bar-eliminated-right {
+        right: 0;
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(255, 107, 74, 0.16),
+          rgba(255, 107, 74, 0.16) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+      }
+      .bar-safe {
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8 0%, #4ade80 50%, #fbbf24 100%);
+        box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
+        transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        min-width: 8px;
+      }
+      .bar-markers {
+        position: relative;
+        height: 16px;
+        margin-top: 4px;
+      }
+      .bar-dot {
+        position: absolute;
+        top: 2px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        border: 1.5px solid rgba(255, 255, 255, 0.85);
+      }
+      .bar-dot.high { background: var(--high); }
+      .bar-dot.low { background: var(--low); }
+      .bar-dot.win {
+        background: var(--gold);
+        width: 13px;
+        height: 13px;
+        top: 0;
+        box-shadow: 0 0 10px var(--gold);
+      }
+      .bar-scale {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+        font-variant-numeric: tabular-nums;
+        margin-top: 2px;
+      }
+
+      /* ---------- 提示訊息 ---------- */
+      .message {
+        text-align: center;
+        font-size: clamp(1.08rem, 4vw, 1.42rem);
+        font-weight: 900;
+        min-height: 1.7em;
+        margin: 14px 0 14px;
+        letter-spacing: 0.02em;
+        line-height: 1.45;
+      }
+      .message .c-high { color: var(--high); }
+      .message .c-low { color: var(--low); }
+      .message .c-win { color: var(--safe); }
+      .message .c-warn { color: var(--gold); }
+
+      /* ---------- 輸入與按鈕 ---------- */
+      .guess-form {
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        gap: 10px;
+        flex-wrap: wrap;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      #guessInput {
+        flex: 1 1 180px;
+        font-family: inherit;
+        font-size: clamp(1.45rem, 5.5vw, 1.95rem);
+        font-weight: 900;
+        text-align: center;
+        color: var(--ink);
+        background: var(--input-bg);
+        border: 2.5px solid var(--panel-border);
+        border-radius: 999px;
+        padding: 12px 22px;
+        outline: none;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        min-width: 150px;
+      }
+      #guessInput::placeholder {
+        color: var(--ink-dim);
+        font-size: 0.65em;
+        font-weight: 500;
+        opacity: 0.72;
+      }
+      #guessInput:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.24);
+      }
+      #guessInput:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      /* 隱藏數字輸入框預設箭頭 */
+      #guessInput::-webkit-outer-spin-button,
+      #guessInput::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      #guessInput[type="number"] { -moz-appearance: textfield; }
+
+      #guessBtn {
+        flex: 0 0 auto;
+        font-family: inherit;
+        font-size: clamp(1.2rem, 4.6vw, 1.55rem);
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        color: var(--btn-ink);
+        background: linear-gradient(180deg, var(--btn-hover), var(--btn));
+        border: none;
+        border-radius: 999px;
+        padding: 14px 36px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+        transition: transform 0.12s, filter 0.12s;
+        min-width: 156px;
+      }
+      #guessBtn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-2px); }
+      #guessBtn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+      #guessBtn.again {
+        background: linear-gradient(180deg, #4ade80, #22c55e);
+        color: #052e16;
+        min-width: min(76vw, 320px);
+      }
+
+      .reset-row {
+        text-align: center;
+        margin-top: 12px;
+      }
+      #resetBtn {
+        font-family: inherit;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: transparent;
+        border: 1.5px solid var(--panel-border);
+        border-radius: 999px;
+        padding: 8px 22px;
+        cursor: pointer;
+      }
+      #resetBtn:hover { border-color: var(--ink-dim); }
+
+      /* ---------- 偷看 Python 變數面板 ---------- */
+      .py-peek {
+        margin-top: 22px;
+        background: var(--history-bg);
+        border: 1.5px solid var(--panel-border);
+        border-radius: 18px;
+        padding: 12px 18px;
+      }
+      .py-peek summary {
+        cursor: pointer;
+        font-weight: 900;
+        font-size: 0.98rem;
+        letter-spacing: 0.04em;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .py-peek summary::-webkit-details-marker { display: none; }
+      .py-peek summary::after {
+        content: "展開 ▼";
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-dim);
+      }
+      .py-peek[open] summary::after { content: "收合 ▲"; }
+      .py-vars {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--panel-border);
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: clamp(0.86rem, 2.8vw, 0.96rem);
+        line-height: 1.8;
+      }
+      .py-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .py-chip {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+        padding: 8px 12px;
+      }
+      .py-chip .k { color: var(--ink-dim); font-size: 0.85em; }
+      .py-chip .v { font-weight: 900; color: var(--gold); margin-left: 4px; }
+      .py-cond {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 10px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .py-badge {
+        font-family: "Noto Sans TC", sans-serif;
+        font-size: 0.84rem;
+        font-weight: 900;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+      .py-badge.run { background: var(--safe-soft); color: var(--safe); }
+      .py-badge.stop { background: var(--high-soft); color: var(--high); }
+
+      /* ---------- 猜測紀錄 ---------- */
+      .history {
+        margin-top: 16px;
+        background: var(--history-bg);
+        border: 1.5px solid var(--panel-border);
+        border-radius: 18px;
+        padding: 16px 18px 10px;
+      }
+      .history h2 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+      }
+      .history ul { list-style: none; margin: 0; padding: 0; }
+      .history li {
+        padding: 9px 2px;
+        border-top: 1px solid var(--panel-border);
+        font-size: clamp(0.92rem, 3.3vw, 1.02rem);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .history li:first-child { border-top: none; }
+      .history li.new { animation: slide-in 0.3s ease both; }
+      @keyframes slide-in {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .history .tag { font-weight: 900; white-space: nowrap; }
+      .history .tag.high { color: var(--high); }
+      .history .tag.low { color: var(--low); }
+      .history .tag.win { color: var(--safe); }
+      .history .empty { color: var(--ink-dim); padding: 6px 2px 12px; font-size: 0.95rem; }
+
+      footer {
+        margin-top: 22px;
+        text-align: center;
+        color: var(--ink-dim);
+        font-size: 0.84rem;
+        line-height: 1.7;
+      }
+      footer code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        background: var(--history-bg);
+        padding: 2px 7px;
+        border-radius: 6px;
+        color: var(--ink);
+      }
+
+      /* 慶祝紙花 */
+      .confetti {
+        position: fixed;
+        top: -16px;
+        width: 10px;
+        height: 16px;
+        z-index: 50;
+        pointer-events: none;
+        border-radius: 2px;
+        animation: fall linear forwards;
+      }
+      @keyframes fall {
+        to { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+      }
+
+      @media (max-width: 480px) {
+        .stats { gap: 6px; }
+        .stat-card { padding: 10px 6px 12px; border-radius: 14px; }
+        .stage { padding: 16px 14px 16px; border-radius: 20px; }
+        .bound-box { min-width: 82px; padding: 8px 10px; }
+        #guessBtn { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .banner.show, .history li.new, .stage.shake, .tension-badge.show, .secret-reveal .secret-num { animation: none; }
+        .confetti { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <h1>🔐 終極密碼</h1>
+        <p class="subtitle">電腦藏了一個秘密數字，靠「太大／太小」把範圍越縮越小，<strong>看看幾次能猜中</strong>！</p>
+      </header>
+
+      <!-- 模式切換與音效開關 -->
+      <div class="toolbar">
+        <div class="modes" role="tablist" aria-label="遊戲模式">
+          <button class="mode-btn active" type="button" data-mode="standard" role="tab" aria-selected="true">🎯 標準版（1～100）</button>
+          <button class="mode-btn" type="button" data-mode="limit7" role="tab" aria-selected="false">🔥 限 7 次挑戰</button>
+          <button class="mode-btn" type="button" data-mode="big1000" role="tab" aria-selected="false">🚀 大範圍（1～1000）</button>
+        </div>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false">🔇 音效：關</button>
+      </div>
+
+      <!-- 狀態儀表板 -->
+      <section class="stats" aria-label="遊戲數據">
+        <div class="stat-card tries">
+          <div class="label" id="countLabel">已猜次數</div>
+          <div class="val"><span id="countVal">0</span><small id="countUnit"> 次</small></div>
+          <div class="lives-dots" id="livesDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="stat-card remain">
+          <div class="label">剩餘可能</div>
+          <div class="val"><span id="remainVal">100</span><small> 個數</small></div>
+        </div>
+        <div class="stat-card best">
+          <div class="label">個人最佳</div>
+          <div class="val"><span id="bestVal">–</span><small id="bestUnit"></small></div>
+        </div>
+      </section>
+
+      <!-- 結果橫幅 -->
+      <div class="banner" id="banner" role="status">
+        <div class="title" id="bannerTitle"></div>
+        <div class="tip" id="bannerTip"></div>
+      </div>
+
+      <!-- 核心範圍舞台 -->
+      <section class="stage" id="stage" aria-label="目前密碼範圍">
+        <div class="range-header">
+          <span class="range-title">📍 目前安全範圍</span>
+          <span class="tension-badge" id="tensionBadge">🔥 超級接近！</span>
+        </div>
+
+        <div class="range-display" id="rangeDisplay">
+          <div class="bound-box low" id="lowBox">
+            <div class="tag">下限 low</div>
+            <div class="num" id="lowNum">1</div>
+          </div>
+          <div class="range-tilde" aria-hidden="true">～</div>
+          <div class="bound-box high" id="highBox">
+            <div class="tag">上限 high</div>
+            <div class="num" id="highNum">100</div>
+          </div>
+        </div>
+
+        <div class="secret-reveal" id="secretReveal">
+          <div class="secret-label" id="secretLabel">終極密碼是</div>
+          <div class="secret-num" id="secretNum">42</div>
+        </div>
+
+        <!-- 視覺化數線進度條 -->
+        <div class="bar-wrap" aria-hidden="true">
+          <div class="bar-track">
+            <div class="bar-eliminated-left" id="barLeft" style="width: 0%;"></div>
+            <div class="bar-eliminated-right" id="barRight" style="width: 0%;"></div>
+            <div class="bar-safe" id="barSafe" style="left: 0%; width: 100%;"></div>
+          </div>
+          <div class="bar-markers" id="barMarkers"></div>
+          <div class="bar-scale">
+            <span id="scaleMin">1</span>
+            <span id="scaleMid">50</span>
+            <span id="scaleMax">100</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 提示訊息 -->
+      <p class="message" id="message" aria-live="polite">電腦已經想好一個 1～100 的整數，輸入你的第一猜吧！</p>
+
+      <!-- 輸入與猜測控制 -->
+      <form class="guess-form" id="guessForm" autocomplete="off" novalidate>
+        <input
+          id="guessInput"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="100"
+          step="1"
+          placeholder="輸入 1～100"
+          aria-label="輸入要猜的數字"
+        />
+        <button id="guessBtn" type="submit">🔍 猜這個！</button>
+      </form>
+      <div class="reset-row">
+        <button id="resetBtn" type="button">↺ 重新出題</button>
+      </div>
+
+      <!-- 偷看 Python 變數面板 -->
+      <details class="py-peek">
+        <summary>🐍 偷看程式裡的變數（跟等一下要寫的 Python 一樣）</summary>
+        <div class="py-vars">
+          <div class="py-grid">
+            <div class="py-chip"><span class="k">ans =</span><span class="v" id="pyAns">???</span></div>
+            <div class="py-chip"><span class="k">guess =</span><span class="v" id="pyGuess">0</span></div>
+            <div class="py-chip"><span class="k">count =</span><span class="v" id="pyCount">0</span></div>
+            <div class="py-chip"><span class="k">low =</span><span class="v" id="pyLow">1</span></div>
+            <div class="py-chip"><span class="k">high =</span><span class="v" id="pyHigh">100</span></div>
+          </div>
+          <div class="py-cond">
+            <span id="pyWhileText">while guess != ans:</span>
+            <span class="py-badge run" id="pyWhileState">True（繼續猜）</span>
+          </div>
+        </div>
+      </details>
+
+      <!-- 猜測紀錄 -->
+      <section class="history" aria-label="猜測紀錄">
+        <h2>📜 猜測紀錄</h2>
+        <ul id="historyList"></ul>
+        <p class="empty" id="historyEmpty">還沒開始猜，輸入第一個數字試試看吧！</p>
+      </section>
+
+      <footer>
+        資訊課第 6 節體驗小遊戲・對應 Python 概念：<code>random.randint(1, 100)</code> ＋ <code>while guess != ans:</code><br />
+        小思考：如果每次都猜目前範圍<strong>正中間</strong>的數字，1～100 最多幾次一定猜得中？
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var MODES = {
+          standard: {
+            id: "standard",
+            min: 1,
+            max: 100,
+            maxTries: null,
+            optimal: 7,
+            whileExpr: "while guess != ans:"
+          },
+          limit7: {
+            id: "limit7",
+            min: 1,
+            max: 100,
+            maxTries: 7,
+            optimal: 7,
+            whileExpr: "while guess != ans and count < 7:"
+          },
+          big1000: {
+            id: "big1000",
+            min: 1,
+            max: 1000,
+            maxTries: null,
+            optimal: 10,
+            whileExpr: "while guess != ans:"
+          }
+        };
+
+        var els = {
+          modeBtns: document.querySelectorAll(".mode-btn"),
+          soundBtn: document.getElementById("soundBtn"),
+          countLabel: document.getElementById("countLabel"),
+          countVal: document.getElementById("countVal"),
+          countUnit: document.getElementById("countUnit"),
+          livesDots: document.getElementById("livesDots"),
+          remainVal: document.getElementById("remainVal"),
+          bestVal: document.getElementById("bestVal"),
+          bestUnit: document.getElementById("bestUnit"),
+          banner: document.getElementById("banner"),
+          bannerTitle: document.getElementById("bannerTitle"),
+          bannerTip: document.getElementById("bannerTip"),
+          stage: document.getElementById("stage"),
+          tensionBadge: document.getElementById("tensionBadge"),
+          rangeDisplay: document.getElementById("rangeDisplay"),
+          lowBox: document.getElementById("lowBox"),
+          highBox: document.getElementById("highBox"),
+          lowNum: document.getElementById("lowNum"),
+          highNum: document.getElementById("highNum"),
+          secretReveal: document.getElementById("secretReveal"),
+          secretLabel: document.getElementById("secretLabel"),
+          secretNum: document.getElementById("secretNum"),
+          barLeft: document.getElementById("barLeft"),
+          barRight: document.getElementById("barRight"),
+          barSafe: document.getElementById("barSafe"),
+          barMarkers: document.getElementById("barMarkers"),
+          scaleMin: document.getElementById("scaleMin"),
+          scaleMid: document.getElementById("scaleMid"),
+          scaleMax: document.getElementById("scaleMax"),
+          message: document.getElementById("message"),
+          guessForm: document.getElementById("guessForm"),
+          guessInput: document.getElementById("guessInput"),
+          guessBtn: document.getElementById("guessBtn"),
+          resetBtn: document.getElementById("resetBtn"),
+          pyAns: document.getElementById("pyAns"),
+          pyGuess: document.getElementById("pyGuess"),
+          pyCount: document.getElementById("pyCount"),
+          pyLow: document.getElementById("pyLow"),
+          pyHigh: document.getElementById("pyHigh"),
+          pyWhileText: document.getElementById("pyWhileText"),
+          pyWhileState: document.getElementById("pyWhileState"),
+          historyList: document.getElementById("historyList"),
+          historyEmpty: document.getElementById("historyEmpty")
+        };
+
+        var currentMode = MODES.standard;
+        var soundEnabled = false;
+        var audioCtx = null;
+        var state = null;
+
+        function storageKey(modeId) {
+          return "ultimate_code_best_" + modeId;
+        }
+        function getBest(modeId) {
+          try {
+            var v = parseInt(localStorage.getItem(storageKey(modeId)), 10);
+            return isNaN(v) ? null : v;
+          } catch (e) {
+            return null;
+          }
+        }
+        function saveBest(modeId, tries) {
+          var prev = getBest(modeId);
+          if (prev === null || tries < prev) {
+            try { localStorage.setItem(storageKey(modeId), String(tries)); } catch (e) {}
+            return true;
+          }
+          return false;
+        }
+
+        function playTone(type) {
+          if (!soundEnabled) return;
+          try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var now = audioCtx.currentTime;
+            var notes = [];
+            if (type === "high") notes = [{ f: 420, t: 0, d: 0.11 }, { f: 320, t: 0.08, d: 0.13 }];
+            else if (type === "low") notes = [{ f: 320, t: 0, d: 0.11 }, { f: 440, t: 0.08, d: 0.13 }];
+            else if (type === "warn") notes = [{ f: 220, t: 0, d: 0.12 }];
+            else if (type === "win") notes = [
+              { f: 523.25, t: 0, d: 0.12 },
+              { f: 659.25, t: 0.1, d: 0.12 },
+              { f: 783.99, t: 0.2, d: 0.14 },
+              { f: 1046.5, t: 0.32, d: 0.3 }
+            ];
+            else if (type === "lose") notes = [
+              { f: 349.23, t: 0, d: 0.16 },
+              { f: 293.66, t: 0.16, d: 0.18 },
+              { f: 233.08, t: 0.34, d: 0.32 }
+            ];
+            notes.forEach(function (n) {
+              var osc = audioCtx.createOscillator();
+              var gain = audioCtx.createGain();
+              osc.type = type === "win" ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(n.f, now + n.t);
+              gain.gain.setValueAtTime(0.001, now + n.t);
+              gain.gain.exponentialRampToValueAtTime(0.12, now + n.t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + n.t);
+              osc.stop(now + n.t + n.d + 0.02);
+            });
+          } catch (e) {}
+        }
+
+        function randint(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function paintBest() {
+          var best = getBest(currentMode.id);
+          if (best === null) {
+            els.bestVal.textContent = "–";
+            els.bestUnit.textContent = "";
+          } else {
+            els.bestVal.textContent = best;
+            els.bestUnit.textContent = " 次";
+          }
+        }
+
+        function paintLives() {
+          var dots = els.livesDots.children;
+          if (!currentMode.maxTries) {
+            els.livesDots.classList.remove("show");
+            return;
+          }
+          els.livesDots.classList.add("show");
+          var remaining = currentMode.maxTries - state.count;
+          for (var i = 0; i < dots.length; i++) {
+            var used = i >= remaining;
+            if (used) {
+              dots[i].className = "used";
+            } else if (remaining <= 2) {
+              dots[i].className = "danger";
+            } else {
+              dots[i].className = "";
+            }
+          }
+        }
+
+        function paintBar() {
+          var total = currentMode.max - currentMode.min + 1;
+          var leftCount = state.low - currentMode.min;
+          var rightCount = currentMode.max - state.high;
+          var safeCount = state.high - state.low + 1;
+
+          var leftPct = (leftCount / total) * 100;
+          var rightPct = (rightCount / total) * 100;
+          var safePct = Math.max((safeCount / total) * 100, 1.5);
+          var clampedLeft = Math.min(leftPct, 100 - safePct);
+
+          els.barLeft.style.width = leftPct + "%";
+          els.barRight.style.width = rightPct + "%";
+          els.barSafe.style.left = clampedLeft + "%";
+          els.barSafe.style.width = safePct + "%";
+        }
+
+        function addBarMarker(val, cls) {
+          var total = currentMode.max - currentMode.min;
+          var pct = ((val - currentMode.min) / total) * 100;
+          var dot = document.createElement("span");
+          dot.className = "bar-dot " + cls;
+          dot.style.left = pct + "%";
+          dot.title = "猜過 " + val;
+          els.barMarkers.appendChild(dot);
+        }
+
+        function paintPythonPeek() {
+          els.pyAns.textContent = state.over ? String(state.ans) : "???";
+          els.pyGuess.textContent = String(state.guess);
+          els.pyCount.textContent = String(state.count);
+          els.pyLow.textContent = String(state.low);
+          els.pyHigh.textContent = String(state.high);
+          els.pyWhileText.textContent = currentMode.whileExpr;
+
+          var condOpen = !state.over;
+          if (condOpen) {
+            els.pyWhileState.textContent = "True（繼續猜）";
+            els.pyWhileState.className = "py-badge run";
+          } else if (state.won) {
+            els.pyWhileState.textContent = "False（猜中，跳出迴圈！）";
+            els.pyWhileState.className = "py-badge stop";
+          } else {
+            els.pyWhileState.textContent = "False（次數用完，跳出迴圈）";
+            els.pyWhileState.className = "py-badge stop";
+          }
+        }
+
+        function triggerShake() {
+          els.stage.classList.remove("shake");
+          void els.stage.offsetWidth;
+          els.stage.classList.add("shake");
+        }
+
+        function flashBound(boxEl, cls) {
+          boxEl.classList.remove("low-hit", "high-hit");
+          void boxEl.offsetWidth;
+          boxEl.classList.add(cls);
+          setTimeout(function () { boxEl.classList.remove(cls); }, 380);
+        }
+
+        function confetti() {
+          var colors = ["#f59e0b", "#ff6b4a", "#38bdf8", "#4ade80", "#f472b6", "#fbbf24"];
+          for (var i = 0; i < 44; i++) {
+            var piece = document.createElement("div");
+            piece.className = "confetti";
+            piece.style.left = Math.random() * 100 + "vw";
+            piece.style.background = colors[i % colors.length];
+            piece.style.animationDuration = (1.6 + Math.random() * 1.5) + "s";
+            piece.style.animationDelay = (Math.random() * 0.45) + "s";
+            piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+            document.body.appendChild(piece);
+            (function (p) { setTimeout(function () { p.remove(); }, 4100); })(piece);
+          }
+        }
+
+        function addHistory(step, g, prevLow, prevHigh, newLow, newHigh, kind) {
+          els.historyEmpty.style.display = "none";
+          var li = document.createElement("li");
+          li.className = "new";
+
+          var left = document.createElement("span");
+          var tag = document.createElement("span");
+          if (kind === "high") {
+            left.textContent = "第 " + step + " 次　猜 " + g + "　（範圍縮成 " + newLow + "～" + newHigh + "）";
+            tag.className = "tag high";
+            tag.textContent = "📉 太大了";
+          } else if (kind === "low") {
+            left.textContent = "第 " + step + " 次　猜 " + g + "　（範圍縮成 " + newLow + "～" + newHigh + "）";
+            tag.className = "tag low";
+            tag.textContent = "📈 太小了";
+          } else {
+            left.textContent = "第 " + step + " 次　猜 " + g + "　（在 " + prevLow + "～" + prevHigh + " 命中！）";
+            tag.className = "tag win";
+            tag.textContent = "🎯 猜中了！";
+          }
+
+          li.appendChild(left);
+          li.appendChild(tag);
+          els.historyList.insertBefore(li, els.historyList.firstChild);
+        }
+
+        function strategyTip(tries, optimal, isNewBest) {
+          var prefix = isNewBest ? "🌟 破個人最佳紀錄！" : "";
+          if (tries <= Math.max(3, optimal - 2)) {
+            return prefix + "神準手感！這運氣加上判斷力太強了！";
+          }
+          if (tries <= optimal) {
+            return prefix + "太厲害了！壓在 " + optimal + " 次以內，已經達到「每次猜正中間」的高手水準！";
+          }
+          return prefix + "小秘訣：下次試試看每次都猜範圍「正中間」的數字，保證 " + optimal + " 次以內一定猜中！";
+        }
+
+        function resetGame() {
+          var m = currentMode;
+          state = {
+            ans: randint(m.min, m.max),
+            guess: 0,
+            count: 0,
+            low: m.min,
+            high: m.max,
+            over: false,
+            won: false
+          };
+
+          els.countLabel.textContent = m.maxTries ? "剩餘／已猜" : "已猜次數";
+          els.countVal.textContent = m.maxTries ? ("0/" + m.maxTries) : "0";
+          els.countUnit.textContent = m.maxTries ? "" : " 次";
+          els.remainVal.textContent = String(m.max - m.min + 1);
+          paintBest();
+          paintLives();
+
+          els.banner.className = "banner";
+          els.bannerTitle.textContent = "";
+          els.bannerTip.textContent = "";
+
+          els.stage.className = "stage";
+          els.tensionBadge.className = "tension-badge";
+          els.rangeDisplay.style.display = "flex";
+          els.secretReveal.className = "secret-reveal";
+          els.lowNum.textContent = String(m.min);
+          els.highNum.textContent = String(m.max);
+
+          els.scaleMin.textContent = String(m.min);
+          els.scaleMid.textContent = String(Math.floor((m.min + m.max) / 2));
+          els.scaleMax.textContent = String(m.max);
+          els.barMarkers.innerHTML = "";
+          paintBar();
+
+          var modeDesc = m.maxTries
+            ? ("電腦想好了一個 " + m.min + "～" + m.max + " 的整數，你有 " + m.maxTries + " 次機會！")
+            : ("電腦已經想好一個 " + m.min + "～" + m.max + " 的整數，輸入你的第一猜吧！");
+          els.message.textContent = modeDesc;
+
+          els.guessInput.disabled = false;
+          els.guessInput.value = "";
+          els.guessInput.min = String(m.min);
+          els.guessInput.max = String(m.max);
+          els.guessInput.placeholder = "輸入 " + m.min + "～" + m.max;
+          els.guessInput.style.display = "";
+
+          els.guessBtn.textContent = "🔍 猜這個！";
+          els.guessBtn.classList.remove("again");
+
+          els.historyList.innerHTML = "";
+          els.historyEmpty.style.display = "";
+
+          paintPythonPeek();
+          els.guessInput.focus();
+        }
+
+        function handleSubmit(e) {
+          e.preventDefault();
+          if (state.over) {
+            resetGame();
+            return;
+          }
+
+          var raw = els.guessInput.value.trim();
+          if (raw === "" || !/^-?\d+$/.test(raw)) {
+            els.message.innerHTML = "<span class='c-warn'>⚠️ 請輸入一個整數數字喔！</span>";
+            playTone("warn");
+            triggerShake();
+            els.guessInput.focus();
+            return;
+          }
+
+          var g = parseInt(raw, 10);
+          if (g < state.low || g > state.high) {
+            els.message.innerHTML =
+              "<span class='c-warn'>⚠️ " + g + " 不在目前範圍 " + state.low + "～" + state.high + " 內（不算次數，再試一次）</span>";
+            playTone("warn");
+            triggerShake();
+            els.guessInput.value = "";
+            els.guessInput.focus();
+            return;
+          }
+
+          var prevLow = state.low;
+          var prevHigh = state.high;
+          state.guess = g;
+          state.count += 1;
+          els.guessInput.value = "";
+
+          if (g > state.ans) {
+            state.high = g - 1;
+            flashBound(els.highBox, "high-hit");
+            addBarMarker(g, "high");
+            addHistory(state.count, g, prevLow, prevHigh, state.low, state.high, "high");
+            els.message.innerHTML =
+              "<span class='c-high'>📉 " + g + " 太大了！</span>密碼比 " + g + " 小 → 範圍縮成 <b>" + state.low + "～" + state.high + "</b>";
+            playTone("high");
+          } else if (g < state.ans) {
+            state.low = g + 1;
+            flashBound(els.lowBox, "low-hit");
+            addBarMarker(g, "low");
+            addHistory(state.count, g, prevLow, prevHigh, state.low, state.high, "low");
+            els.message.innerHTML =
+              "<span class='c-low'>📈 " + g + " 太小了！</span>密碼比 " + g + " 大 → 範圍縮成 <b>" + state.low + "～" + state.high + "</b>";
+            playTone("low");
+          } else {
+            state.over = true;
+            state.won = true;
+            state.low = g;
+            state.high = g;
+            addBarMarker(g, "win");
+            addHistory(state.count, g, prevLow, prevHigh, g, g, "win");
+            finishWin();
+            return;
+          }
+
+          // 更新儀表與數線
+          var remain = state.high - state.low + 1;
+          els.countVal.textContent = currentMode.maxTries
+            ? (state.count + "/" + currentMode.maxTries)
+            : String(state.count);
+          els.remainVal.textContent = String(remain);
+          els.lowNum.textContent = String(state.low);
+          els.highNum.textContent = String(state.high);
+          els.guessInput.min = String(state.low);
+          els.guessInput.max = String(state.high);
+          els.guessInput.placeholder = "輸入 " + state.low + "～" + state.high;
+          paintLives();
+          paintBar();
+
+          // 檢查限次版是否次數用完
+          if (currentMode.maxTries && state.count >= currentMode.maxTries) {
+            state.over = true;
+            state.won = false;
+            finishLose();
+            return;
+          }
+
+          if (remain <= 5) {
+            els.stage.classList.add("near");
+            els.tensionBadge.textContent = remain === 1
+              ? "⚡ 只剩最後 1 個數字了！"
+              : ("🔥 超級接近！只剩 " + remain + " 個可能！");
+            els.tensionBadge.classList.add("show");
+          } else {
+            els.stage.classList.remove("near");
+            els.tensionBadge.classList.remove("show");
+          }
+
+          paintPythonPeek();
+          els.guessInput.focus();
+        }
+
+        function finishWin() {
+          var isNewBest = saveBest(currentMode.id, state.count);
+          els.countVal.textContent = currentMode.maxTries
+            ? (state.count + "/" + currentMode.maxTries)
+            : String(state.count);
+          els.remainVal.textContent = "1";
+          paintBest();
+          paintLives();
+          paintBar();
+
+          els.stage.classList.remove("near");
+          els.stage.classList.add("won");
+          els.tensionBadge.classList.remove("show");
+          els.rangeDisplay.style.display = "none";
+          els.secretReveal.className = "secret-reveal show";
+          els.secretLabel.textContent = "🎯 破譯成功！終極密碼是";
+          els.secretNum.textContent = String(state.ans);
+
+          els.bannerTitle.textContent = "🏆 猜中了！答案就是 " + state.ans + "，一共猜了 " + state.count + " 次！";
+          els.bannerTip.textContent = strategyTip(state.count, currentMode.optimal, isNewBest);
+          els.banner.className = "banner show";
+          els.message.innerHTML = "<span class='c-win'>🎉 恭喜破關！</span>按下按鈕再挑戰一局，看看能不能更少次！";
+
+          els.guessInput.disabled = true;
+          els.guessInput.style.display = "none";
+          els.guessBtn.textContent = "🔁 再玩一局";
+          els.guessBtn.classList.add("again");
+
+          paintPythonPeek();
+          playTone("win");
+          confetti();
+          setTimeout(function () { if (state.over) els.guessBtn.focus(); }, 120);
+        }
+
+        function finishLose() {
+          els.stage.classList.remove("near");
+          els.stage.classList.add("lost");
+          els.tensionBadge.classList.remove("show");
+          els.rangeDisplay.style.display = "none";
+          els.secretReveal.className = "secret-reveal show lost";
+          els.secretLabel.textContent = "💥 次數用完！終極密碼其實是";
+          els.secretNum.textContent = String(state.ans);
+
+          els.bannerTitle.textContent = "💥 7 次機會用完了！密碼是 " + state.ans;
+          els.bannerTip.textContent = "💡 小提示：每次都猜目前範圍「正中間」的數字，7 次一定猜得中！";
+          els.banner.className = "banner show lose";
+          els.message.innerHTML = "<span class='c-high'>差一點點！</span>試試「每次切一半」的猜法再挑戰一次！";
+
+          els.guessInput.disabled = true;
+          els.guessInput.style.display = "none";
+          els.guessBtn.textContent = "🔁 再挑戰一次";
+          els.guessBtn.classList.add("again");
+
+          paintPythonPeek();
+          playTone("lose");
+          setTimeout(function () { if (state.over) els.guessBtn.focus(); }, 120);
+        }
+
+        // 事件綁定
+        els.guessForm.addEventListener("submit", handleSubmit);
+        els.resetBtn.addEventListener("click", resetGame);
+
+        els.modeBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-mode");
+            if (!MODES[id] || currentMode.id === id) return;
+            currentMode = MODES[id];
+            els.modeBtns.forEach(function (b) {
+              var active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            resetGame();
+          });
+        });
+
+        els.soundBtn.addEventListener("click", function () {
+          soundEnabled = !soundEnabled;
+          els.soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+          els.soundBtn.textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+          if (soundEnabled) playTone("low");
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (state.over && (e.code === "Space" || e.code === "Enter") && document.activeElement === document.body) {
+            e.preventDefault();
+            resetGame();
+          }
+        });
+
+        resetGame();
+      })();
+    </script>
+  </body>
+</html>
